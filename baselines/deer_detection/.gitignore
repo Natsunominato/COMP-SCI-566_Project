@@ -23,3 +23,14 @@ access_token
 *.pem
 .DS_Store
 __MACOSX/
+
+private/
+presentations/
+slides/
+*.ppt
+*.pptx
+*.key
+docs/*PRESENTATION*
+docs/*REPORT_SECTION*
+docs/*WRITEUP*
+docs/*SECTION_TEMPLATE*

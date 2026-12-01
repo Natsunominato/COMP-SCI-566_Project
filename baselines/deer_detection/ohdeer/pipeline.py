@@ -5,6 +5,10 @@ import json
 import platform
 import time
 import warnings
+import os
+import multiprocessing
+from contextlib import ExitStack
+from concurrent.futures import ProcessPoolExecutor
 import joblib
 import numpy as np
 import sklearn
@@ -180,6 +184,7 @@ def train(manifest, root, output, cfg):
     if len(np.unique(y))!=2:
         raise ValueError('Need deer AND verified background samples')
     initial_counts={'positive':int((y==1).sum()),'negative':int((y==0).sum())}
+    print(f'Fitting linear SVM: {len(y)} windows, {X.shape[1]} features',flush=True)
     model=fit_svm(X,y,cfg);hard_counts=[]
     for round_id in range(cfg['hard_negative_rounds']):
         hard=[]
@@ -223,6 +228,14 @@ def train(manifest, root, output, cfg):
     return artifact
 
 
+def _predict_image(payload):
+    root,rec,model,spec,cfg=payload
+    start=time.perf_counter()
+    gray,scale=load_image(image_path(root,rec['path']),cfg['max_side'])
+    boxes,scores,count=scan(gray,model,spec,cfg)
+    return boxes/np.array([*scale,*scale]),scores,count,time.perf_counter()-start
+
+
 def predict(manifest,root,model_path,output,split='val'):
     data=validate_manifest(manifest,root)
     artifact=joblib.load(model_path)  # Load only artifacts you generated or trust.
@@ -233,31 +246,36 @@ def predict(manifest,root,model_path,output,split='val'):
         ids=np.random.default_rng(cfg['seed']+1).permutation(len(records))[:cfg['max_val_images']]
         records=[records[i] for i in ids]
     if not records:raise ValueError('No images selected for inference')
-    predictions=[];runtimes=[]
-    for i,rec in enumerate(records):
+    for rec in records:
         if split=='val' and (rec['image_id'] in artifact['training_ids'] or
                 rec['sha256'] in set(artifact['training_hashes'].values()) or
                 str(rec.get('group_id')) in artifact.get('training_groups',[])):
             raise ValueError('Refusing validation inference on training content/group')
-        start=time.perf_counter()
-        gray,scale=load_image(image_path(root,rec['path']),cfg['max_side'])
-        boxes,scores,nwindows=scan(gray,artifact['svm'],artifact['feature_spec'],cfg)
-        boxes=boxes/np.array([*scale,*scale])
-        elapsed=time.perf_counter()-start
-        runtimes.append({'image_id':rec['image_id'],'seconds':elapsed,'windows':nwindows})
-        for box,score in zip(boxes,scores):
-            predictions.append({'image_id':rec['image_id'],'xmin':float(box[0]),'ymin':float(box[1]),
-                                'xmax':float(box[2]),'ymax':float(box[3]),'score':float(score)})
-        if i<12:
-            with Image.open(image_path(root,rec['path'])) as im:
-                im=im.convert('RGB');draw=ImageDraw.Draw(im)
-                for box in rec['boxes']:draw.rectangle(box,outline='lime',width=2)
-                for box,score in zip(boxes,scores):
-                    if score>=cfg['score_threshold']:
-                        draw.rectangle(tuple(box),outline='red',width=2)
-                        draw.text((box[0],box[1]),f'{score:.2f}',fill='red')
-                im.thumbnail((1280,1280));im.save(output/f'example_{i:02}.jpg')
-        print(f'Detection: {i+1}/{len(records)}, {nwindows} windows, {elapsed:.2f}s',flush=True)
+    workers=int(os.environ.get('OHDEER_INFERENCE_WORKERS','1'))
+    if not 1<=workers<=8:raise ValueError('OHDEER_INFERENCE_WORKERS must be between 1 and 8')
+    predictions=[];runtimes=[];inference_start=time.perf_counter()
+    payloads=((root,rec,artifact['svm'],artifact['feature_spec'],cfg) for rec in records)
+    with ExitStack() as stack:
+        if workers>1:
+            pool=stack.enter_context(ProcessPoolExecutor(max_workers=workers,mp_context=multiprocessing.get_context("spawn")))
+            results=pool.map(_predict_image,payloads,chunksize=1)
+        else:results=map(_predict_image,payloads)
+        for i,(rec,result) in enumerate(zip(records,results)):
+            boxes,scores,nwindows,elapsed=result
+            runtimes.append({'image_id':rec['image_id'],'seconds':elapsed,'windows':nwindows})
+            for box,score in zip(boxes,scores):
+                predictions.append({'image_id':rec['image_id'],'xmin':float(box[0]),'ymin':float(box[1]),
+                                    'xmax':float(box[2]),'ymax':float(box[3]),'score':float(score)})
+            if i<12:
+                with Image.open(image_path(root,rec['path'])) as im:
+                    im=im.convert('RGB');draw=ImageDraw.Draw(im)
+                    for box in rec['boxes']:draw.rectangle(box,outline='lime',width=2)
+                    for box,score in zip(boxes,scores):
+                        if score>=cfg['score_threshold']:
+                            draw.rectangle(tuple(box),outline='red',width=2)
+                            draw.text((box[0],box[1]),f'{score:.2f}',fill='red')
+                    im.thumbnail((1280,1280));im.save(output/f'example_{i:02}.jpg')
+            print(f'Detection: {i+1}/{len(records)}, {nwindows} windows, {elapsed:.2f}s',flush=True)
     with (output/'predictions.csv').open('w',newline='',encoding='utf-8') as f:
         writer=csv.DictWriter(f,fieldnames=['image_id','xmin','ymin','xmax','ymax','score'])
         writer.writeheader();writer.writerows(predictions)
@@ -265,6 +283,7 @@ def predict(manifest,root,model_path,output,split='val'):
         'image_ids':[r['image_id'] for r in records],'runtimes':runtimes,
         'available_images_in_split':total_available,'evaluated_images':len(records),
         'manifest_sha256':hashlib.sha256(Path(manifest).read_bytes()).hexdigest(),
+        'inference_workers':workers,'wall_seconds':time.perf_counter()-inference_start,
         'mean_seconds':float(np.mean([r['seconds'] for r in runtimes])),
         'median_seconds':float(np.median([r['seconds'] for r in runtimes])),
         'timing_scope':'image read, grayscale/downscale, integrals, features, SVM, NMS; excludes model loading, visualization and file writes',

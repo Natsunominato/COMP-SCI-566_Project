@@ -13,16 +13,19 @@ def main():
     files=[]
     for folder in ['ohdeer','tests','configs','docs','tools']:
         files.extend(p for p in (ROOT/folder).rglob('*') if p.is_file()
-                     and '__pycache__' not in p.parts and p.suffix!='.pyc')
+                     and not any(part in ('__pycache__','private','presentations','slides') for part in p.parts)
+                     and p.suffix not in ('.pyc','.ppt','.pptx','.key','.docx')
+                     and (folder!='docs' or p.name in ('ANNOTATIONS.md','ERROR_ANALYSIS.md','METHOD.md')))
     files.extend(ROOT/p for p in ['requirements.txt','pyproject.toml','README.md','.gitignore'])
     files=sorted(files)
-    hashes={p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+    canonical={p:p.read_bytes().replace(b'\r\n',b'\n') for p in files}
+    hashes={p.relative_to(ROOT).as_posix():hashlib.sha256(canonical[p]).hexdigest() for p in files}
     stream=io.BytesIO()
     with zipfile.ZipFile(stream,'w',zipfile.ZIP_DEFLATED) as z:
         for path in files:
             info=zipfile.ZipInfo(path.relative_to(ROOT).as_posix(),date_time=(2026,1,1,0,0,0))
             info.compress_type=zipfile.ZIP_DEFLATED
-            z.writestr(info,path.read_bytes())
+            z.writestr(info,canonical[path])
         z.writestr('SOURCE_SHA256.json',json.dumps(hashes,indent=2))
     payload=base64.b64encode(stream.getvalue()).decode('ascii')
     cells=[]
@@ -235,8 +238,7 @@ if DOWNLOAD_RESULTS:
     md('''## What to send to teammates
 
 After a REAL run, share the split CSV, configuration, metrics.json,
-predictions.csv, inference.json and representative examples. Fill in the
-baseline report template using real observations. Keep dataset images,
+predictions.csv, inference.json and representative examples. Review measured metrics and limitations before sharing conclusions. Keep dataset images,
 models, credentials and local environments out of GitHub. Do not present
 synthetic checks or locally executed Notebook tests as cloud/real-data results.
 ''')
@@ -274,6 +276,27 @@ hard-negative mining, and records this limitation. It randomly selects up to
 200 training and 100 validation images. The corrected configuration uses 64 background samples per image, up to eight scan-aligned positives per box, 256 Haar features, and an unweighted SVM from the group-separated split.
 For other datasets, use the generic CSV/COCO/manifest CLI adapters in docs.
 '''
+    for cell in cells:
+        tag=cell.get('metadata',{}).get('tags',[])
+        if tag==['mode']:
+            cell['source'] += '\nEXPERIMENT = "final"  # "final" or "pilot"; ignored in demo mode.\n'
+        elif tag==['real_prepare']:
+            cell['source'] += '\nif MODE == "real" and EXPERIMENT == "final" and SHARED_SPLIT:\n    raise ValueError("The published final protocol requires the original camera split; do not silently replace it.")\n'
+        elif tag==['pipeline']:
+            cell['source']=cell['source'].replace('else:\n    CONFIG', 'elif EXPERIMENT == "final":\n    subprocess.run([sys.executable, "-m", "ohdeer.final_protocol",\n        "--manifest", str(MANIFEST), "--image-root", str(IMAGE_ROOT),\n        "--history", str(PROJECT / "configs" / "midterm_evaluation_history.json"),\n        "--config", str(PROJECT / "configs" / "kaggle_final.json"),\n        "--output", str(OUTPUT)], cwd=PROJECT, check=True)\nelse:\n    CONFIG')
+        elif tag==['results']:
+            cell['source'] = 'if MODE == "real" and EXPERIMENT == "final":\n    from IPython.display import display\n    from PIL import Image\n    summary = json.loads((OUTPUT / "final_summary.json").read_text())\n    print(json.dumps(summary, indent=2))\n    display(Image.open(OUTPUT / "test" / "precision_recall.png"))\n    for example in sorted((OUTPUT / "test").glob("example_*.jpg"))[:4]:\n        display(Image.open(example))\nelse:\n' + ''.join('    '+line+'\n' for line in cell['source'].splitlines())
+    md("""## Final experiment
+
+In real mode, EXPERIMENT="final" runs the final camera-isolated protocol:
+strict image decoding, full original training partition, development-only
+threshold selection, and final testing on cameras excluded from recorded
+midterm inference. It takes longer than the 200-image pilot. The notebook
+contains historical image IDs only, never the dataset images. Use a new
+output directory for a fresh experiment. Preserve outputs and checkpoints
+on Drive; the CLI supports resuming development or test stages after interruption.
+The split is component-specific and does not establish joint classifier results.
+""")
     for index,cell in enumerate(cells):
         cell['id']=f'ohdeer-{index:03}'
         cell['source']=cell['source'].splitlines(keepends=True)

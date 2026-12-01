@@ -66,3 +66,37 @@ complete ground truth. The kaggle_pilot and kaggle_corrected configurations expl
 permits noisy background, disables hard-negative mining, and evaluates only
 a seeded subset. See docs/ERROR_ANALYSIS.md for the corrected real-data results;
 do not generalize a pilot to a full-dataset or clean-ground-truth benchmark.
+
+
+## Final experiment protocol
+
+The final component decodes all 4,880 images and excludes the one JPEG with a
+broken pixel stream. The original training partition supplies 3,696 usable
+images from 420 camera groups. Original validation cameras represented in the
+recorded midterm inference history supply 908 development images from 46 groups.
+The remaining 275 images from 60 groups form the final test. IDs, image hashes
+and camera IDs must be disjoint. This is a component-specific split and differs
+from the age and deep-learning classification splits.
+
+The final configuration keeps 256 Haar features, maximum image side 480,
+scan-aligned positive windows and up to 64 sampled negative windows per image.
+A linear SVM uses 39,877 positive and 235,387 negative windows. Hard-negative
+mining remains disabled because background labels are not confirmed complete.
+The score threshold -0.041695 maximizes development F1; it was frozen before
+final testing. Both the zero threshold and this development-selected threshold
+are reported, without choosing the better test operating point afterward.
+
+Final reference-box AP at IoU 0.5 is 0.042675. At the development-selected
+threshold, TP=38, FP=359, FN=237, precision=.095718, recall=.138182,
+and F1=.113095. The threshold increased test recall without improving test F1
+relative to threshold zero. A separate 20-image serial benchmark averaged
+0.746 seconds/image; parallel worker latency is recorded separately. Frozen
+historical models were tested descriptively on the same images, without retuning.
+See results/final for metric files and quantitative curves.
+
+Camera selection is based on recorded prior evaluations and favors less
+frequently sampled camera groups; it is not a fresh random sample of the whole
+dataset. One split and one training seed were evaluated. Missing annotations,
+limited negative labels and absent empty-scene evaluation restrict interpretation.
+Unlabeled inference and the downstream CSV interface work, but joint age/antler
+classification has not been evaluated for this detector.
