@@ -1,0 +1,155 @@
+{
+  "classifier_interface_check": {
+    "age_adapter_csv_parse_passed": true,
+    "boxes": 135,
+    "adapter_sha256": "2c0fbde603cf29819fded42042f8b4cdd2c69d1184049714068d7f614b676cbc",
+    "classifier_inference_executed": false,
+    "note": "Schema compatibility only; no age checkpoint or shared test experiment was available.",
+    "test_images": 275,
+    "selected_boxes_reference_matched": 28,
+    "selected_box_reference_recall": 0.10181818181818182,
+    "availability": 0.4909090909090909
+  },
+  "test_error_analysis": {
+    "images": 275,
+    "ground_truth_deer": 275,
+    "true_positive": 38,
+    "false_positive": 359,
+    "false_negative": 237,
+    "precision": 0.09571788413098237,
+    "recall": 0.13818181818181818,
+    "f1": 0.1130952380952381,
+    "ap_at_iou": 0.04267475947264494,
+    "iou_threshold": 0.5,
+    "operating_score_threshold": -0.04169482789225132,
+    "ap_definition": "all-points interpolated AP from saved post-NMS predictions; one IoU threshold",
+    "error_categories_at_operating_threshold": {
+      "no_reference_overlap": 251,
+      "localization_or_partial_overlap": 108
+    },
+    "images_hitting_cap_at_operating_threshold": 0,
+    "images_hitting_saved_proposal_cap": 275,
+    "proposal_recall_at_iou": 1.0,
+    "proposal_best_iou_quantiles": [
+      0.5392430969142213,
+      0.6944317179139275,
+      0.7756407502625464,
+      0.8750699590795581,
+      0.959237136
+    ],
+    "annotation_complete_confirmed": false,
+    "interpretation": "Reference-box agreement only. Proposal coverage is diagnostic, not detector recall. No threshold selected on evaluation labels."
+  },
+  "training_samples": {
+    "positive": 39877,
+    "negative": 235387
+  },
+  "training_seconds": 540.382903000107,
+  "experiment": "Classical deer detection final component experiment",
+  "dataset_kind": "real",
+  "partition_counts": {
+    "train": 3696,
+    "development": 908,
+    "test": 275
+  },
+  "camera_counts": {
+    "train": 420,
+    "development": 46,
+    "test": 60
+  },
+  "excluded_image_ids": [
+    "SSWI000000025575326A.jpg"
+  ],
+  "test": {
+    "at_zero": {
+      "images": 275,
+      "ground_truth_deer": 275,
+      "true_positive": 32,
+      "false_positive": 257,
+      "false_negative": 243,
+      "precision": 0.11072664359861592,
+      "recall": 0.11636363636363636,
+      "f1": 0.11347517730496454,
+      "ap_at_iou": 0.04267475947264494,
+      "iou_threshold": 0.5,
+      "operating_score_threshold": 0,
+      "ap_definition": "all-points interpolated AP from saved post-NMS predictions; one IoU threshold"
+    },
+    "at_development_threshold": {
+      "images": 275,
+      "ground_truth_deer": 275,
+      "true_positive": 38,
+      "false_positive": 359,
+      "false_negative": 237,
+      "precision": 0.09571788413098237,
+      "recall": 0.13818181818181818,
+      "f1": 0.1130952380952381,
+      "ap_at_iou": 0.04267475947264494,
+      "iou_threshold": 0.5,
+      "operating_score_threshold": -0.04169482789225132,
+      "ap_definition": "all-points interpolated AP from saved post-NMS predictions; one IoU threshold"
+    },
+    "threshold": -0.04169482789225132,
+    "annotation_complete_confirmed": false,
+    "metric_reference": "Dataset-provided reference boxes; may be incomplete",
+    "proposal_limits": {
+      "score_floor": -2.0,
+      "max_per_image": 100
+    }
+  },
+  "development": {
+    "images": 908,
+    "ground_truth_deer": 908,
+    "true_positive": 128,
+    "false_positive": 1359,
+    "false_negative": 780,
+    "precision": 0.08607935440484196,
+    "recall": 0.14096916299559473,
+    "f1": 0.1068893528183716,
+    "ap_at_iou": 0.02516780683564719,
+    "iou_threshold": 0.5,
+    "operating_score_threshold": -0.04169482789225132,
+    "ap_definition": "all-points interpolated AP from saved post-NMS predictions; one IoU threshold"
+  },
+  "serial_benchmark": {
+    "images": 20,
+    "image_ids": [
+      "SSWI000000010541476B.jpg",
+      "SSWI000000010541479A.jpg",
+      "SSWI000000009678497C.jpg",
+      "SSWI000000009957092C.jpg",
+      "SSWI000000010476506B.jpg",
+      "SSWI000000010877321C.jpg",
+      "SSWI000000024619780B.jpg",
+      "SSWI000000010442246A.jpg",
+      "SSWI000000010541438C.jpg",
+      "SSWI000000010877317B.jpg",
+      "SSWI000000010541444C.jpg",
+      "SSWI000000010487612A.jpg",
+      "SSWI000000032702742C.jpg",
+      "SSWI000000032418176A.jpg",
+      "SSWI000000024619726A.jpg",
+      "SSWI000000009800150C.jpg",
+      "SSWI000000027089989C.jpg",
+      "SSWI000000022339164C.jpg",
+      "SSWI000000010487578B.jpg",
+      "SSWI000000014017506B.jpg"
+    ],
+    "mean_seconds": 0.7463712100172415,
+    "median_seconds": 0.721403650008142,
+    "p95_seconds": 0.8978182899532839,
+    "inference_workers": 1,
+    "selection": "First images in frozen test inference order; one warm-up before measurements",
+    "timing_scope": "Read, grayscale/downscale, integral images, Haar features, SVM and NMS; no visualization or model loading",
+    "hardware": "Windows-10-10.0.26200-SP0 / Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+    "model_sha256": "60c719abac01f08a5b1758d334dd5987930bc38aaee352d27b87989626b96e53",
+    "note": "One CPU benchmark sample; hardware and concurrent activity affect results. No accuracy computed or parameters selected."
+  },
+  "mean_seconds_per_test_image": 1.3035898854566568,
+  "median_seconds_per_test_image": 1.3834259000141174,
+  "hardware": "Windows-10-10.0.26200-SP0 / Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+  "python": "3.10.11",
+  "integration_completed": false,
+  "test_policy": "Original validation camera groups absent from recorded historical inference IDs. No tuning after final test.",
+  "limitation": "This is a component-specific split, not yet a team-approved common benchmark. Historical camera usage is based on supplied run records."
+}
