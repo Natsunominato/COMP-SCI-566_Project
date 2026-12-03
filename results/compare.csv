@@ -1,0 +1,7 @@
+run,task,variant,tag,model,epochs,imgsz,batch,extra,best_epoch,train_min,val_acc,val_bal_acc,val_macro_f1,val_minority_recall,val_confusion,test_acc,test_bal_acc,test_macro_f1,test_minority_recall,test_confusion
+age_raw_base,age,raw,base,yolo11n-cls.pt,50,224,64,{},38,10.9,0.8977,0.7886,0.8211,0.6065,"[[599, 18], [61, 94]]",0.8676,0.7258,0.76,0.4868,"[[575, 21], [78, 74]]"
+age_full_base,age,full,base,yolo11n-cls.pt,50,224,64,{},42,3.2,0.8964,0.8072,0.8274,0.6581,"[[590, 27], [53, 102]]",0.861,0.7437,0.765,0.5461,"[[561, 35], [69, 83]]"
+age_crop_base,age,crop,base,yolo11n-cls.pt,50,224,64,{},22,2.8,0.9197,0.8242,0.86,0.6645,"[[607, 10], [52, 103]]",0.9091,0.7984,0.8388,0.6118,"[[587, 9], [59, 93]]"
+antler_raw_base,antler,raw,base,yolo11n-cls.pt,50,224,64,{},39,11.7,0.8109,0.7311,0.7496,0.5374,"[[122, 105], [41, 504]]",0.7754,0.6779,0.6927,0.4528,"[[96, 116], [52, 484]]"
+antler_full_base,antler,full,base,yolo11n-cls.pt,50,224,64,{},32,3.2,0.8018,0.7311,0.7448,0.5595,"[[127, 100], [53, 492]]",0.7781,0.6869,0.7009,0.4764,"[[101, 111], [55, 481]]"
+antler_crop_base,antler,crop,base,yolo11n-cls.pt,50,224,64,{},50,2.7,0.8731,0.8394,0.8447,0.7577,"[[172, 55], [43, 502]]",0.8422,0.793,0.8006,0.6792,"[[144, 68], [50, 486]]"

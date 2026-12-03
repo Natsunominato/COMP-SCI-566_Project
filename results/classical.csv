@@ -1,0 +1,7 @@
+variant,features,dim,C,class_weight,val_comp_f1,test_comp_f1,test_age_bal_acc,test_age_macro_f1,test_antler_bal_acc,test_antler_macro_f1
+crop,sift,1280,0.0003,none,0.4804,0.4737,0.643,0.5857,0.6022,0.5769
+crop,canny,160,0.001,balanced,0.4758,0.4393,0.6584,0.5905,0.5557,0.5331
+crop,sift+canny,1440,0.0003,none,0.4807,0.4803,0.6663,0.6093,0.5778,0.5814
+full,sift,1280,0.0003,balanced,0.4821,0.4456,0.6554,0.622,0.5656,0.5398
+full,canny,160,0.0003,balanced,0.471,0.4142,0.6045,0.5649,0.5734,0.5554
+full,sift+canny,1440,0.0003,balanced,0.4703,0.4413,0.661,0.6213,0.5557,0.5331

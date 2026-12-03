@@ -1,0 +1,5 @@
+task,split,models,acc,bal_acc,macro_f1,minority_recall,confusion,labels
+age,val,3,0.9288,0.8467,0.8783,0.7097,"[[607, 10], [45, 110]]","[""adult"", ""young""]"
+age,test,3,0.9051,0.7959,0.8332,0.6118,"[[584, 12], [59, 93]]","[""adult"", ""young""]"
+antler,val,3,0.9223,0.8871,0.9025,0.8018,"[[182, 45], [15, 530]]","[""antlered"", ""antlerless""]"
+antler,test,3,0.8837,0.8305,0.8484,0.7075,"[[150, 62], [25, 511]]","[""antlered"", ""antlerless""]"
