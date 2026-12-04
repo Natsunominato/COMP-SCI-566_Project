@@ -9,13 +9,11 @@
     <body>
         <main>
             <h1 class="title">Deer Population Dynamic Estimation with Computer Vision</h1>
-            <h2 class="title">CS 566 — Project Proposal and Experimental Results</h2>
+            <h2 class="title">CS 566 — Project Proposal</h2>
             <p class="title"><strong>Team members: </strong>Yutong Yang (yang844), Jonathan Gregory (jgregory8), Jacky Chen (lchen643), Jiatong Yan (jyan262@wisc.edu)</p>
             <p class="title"><strong>Repository: </strong>https://github.com/Natsunominato/COMP-SCI-566_Project</p>
 
-            <nav class="page-nav" aria-label="Page sections"><a href="#proposal">Original proposal</a> · <a href="#classical-deer-detection">Classical detection results</a></nav>
-            <p class="proposal-note">The following proposal describes the original plan. Completed classical detection experiments appear in the <a href="#classical-deer-detection">results section below</a>.</p>
-            <h3 id="proposal">1. Problem Statement</h3>
+            <h3>1. Problem Statement</h3>
             <p>
                 For this project, we aim to leverage computer vision to estimate deer population dynamics from labeled trail camera images as part of the UW-Madison 2026 Machine Learning Marathon (MLM26) challenge “Snapshot Wisconsin: Oh Deer” [1]. Specifically, we will use data from the Snapshot Wisconsin: Oh Deer Kaggle dataset to train traditional and machine learning-based detectors that will estimate attributes about the deer in these images, such as their age and whether they have antlers. The dataset has about 4,880 labeled trail-camera images of deer, with bounding boxes and labels for age and antler status [2]. Our goal is to build a computer vision pipeline with two main steps:
             </p>
@@ -159,19 +157,19 @@
                 </tbody>
             </table>
 
+            <h3 id="experiments">Experiments and Results</h3>
             <section id="classical-deer-detection" class="experiment" aria-labelledby="classical-title">
-                <h3 id="classical-title">Classical Deer Detection: Final Component Results</h3>
-                <p class="experiment-note">This section reports completed classical detection experiments. The proposal above records the original plan; age and antler results must be reported separately on their respective evaluation splits.</p>
+                <h4 id="classical-title">Classical Deer Detection</h4>
 
-                <h4>Method</h4>
+                <h5>Method</h5>
                 <p>We implemented a classical localization baseline using 256 contrast-normalized Haar rectangle features and a linear support vector machine (SVM). Images are converted to grayscale and downscaled to a maximum side of 480 pixels. Integral images support efficient feature computation. Training-only feature standardization precedes SVM scoring; multiscale sliding windows and non-maximum suppression produce detections in original-image coordinates. SVM margins are scores, not probabilities.</p>
                 <p>Provided reference boxes, jittered boxes and scan-aligned windows with IoU &ge; 0.6 supply positive examples. Background windows have low overlap with all supplied boxes. The final model uses 39,877 positive and 235,387 negative windows, with up to 64 background windows per training image. Hard-negative mining is disabled because annotation completeness is unknown.</p>
 
-                <h4>Data and Evaluation Protocol</h4>
-                <p>Of 4,880 images, one JPEG failed strict decoding, leaving 4,879 usable images. Training uses 3,696 images from 420 camera groups; development uses 908 images from 46 groups; testing uses 275 images from 60 groups. Camera groups, image IDs and image hashes are disjoint across partitions. Development contains original validation camera groups represented in recorded midterm inference; testing uses the remaining groups. This component-specific split favors less frequently sampled cameras and is not a team-wide benchmark.</p>
+                <h5>Dataset and Training</h5>
+                <p>Of 4,880 images, one JPEG failed strict decoding, leaving 4,879 usable images. Training uses 3,696 images from 420 camera groups; development uses 908 images from 46 groups; testing uses 275 images from 60 groups. Camera groups, image IDs and image hashes are disjoint across partitions. Development contains original validation camera groups represented in recorded midterm inference; testing uses the remaining groups. This split favors less frequently sampled cameras and differs from the classification experiments; their metrics are not directly comparable.</p>
                 <p>The operating threshold (&minus;0.041695) maximizes development F1 and was frozen before final testing. Predictions are matched one-to-one to supplied reference boxes at IoU &ge; 0.5. AP is all-points interpolated AP at this single IoU threshold, computed from saved post-NMS predictions with score &ge; &minus;2 and at most 100 predictions per image; it is not COCO mAP. Missing annotations mean the metrics measure agreement with the supplied boxes.</p>
 
-                <h4>Held-out Results</h4>
+                <h5>Results</h5>
                 <div class="table-scroll" role="region" aria-label="Detection results" tabindex="0">
                     <table>
                         <caption>Reference-box agreement on 275 test images at IoU &ge; 0.5.</caption>
@@ -195,15 +193,14 @@
                     </figure>
                 </div>
 
-                <h4>Progress Since the Midterm</h4>
-                <p>We expanded training from the 200-image pilot to 3,696 images, froze camera-separated development and test partitions, calibrated the threshold on development data and added reproducible inference, result exports and error analysis. Frozen initial and revised pilot models were also evaluated on the same 275 test images without retuning. Their AP@0.5 values were 0.0011 and 0.0286, compared with 0.0427 for the final model. Several training choices changed, so this descriptive comparison does not isolate a single cause of improvement.</p>
+                <p>Since the midterm, training expanded from 200 to 3,696 images and evaluation moved from a 100-image validation pilot to the separate test described above. For comparison, the frozen initial and revised pilot models were evaluated on these same 275 test images without retuning, yielding AP@0.5 of 0.0011 and 0.0286 versus 0.0427 for the final model. These values differ from the midterm report because the evaluation images changed. Several training choices changed together, so the comparison does not isolate their individual effects.</p>
 
-                <h4>Error Analysis and Limitations</h4>
+                <h5>Error Analysis and Limitations</h5>
                 <p>At the development-selected threshold, the detector matches 38 reference boxes, misses 237 and produces 359 apparent false positives. Of these false positives, 251 have IoU below 0.1 with supplied boxes and 108 have partial overlap below the matching threshold. Every test reference box has at least one candidate window with IoU &ge; 0.5 before classification filtering; candidate coverage therefore does not explain all missed detections. Scoring, ranking and suppression still limit localization performance.</p>
                 <p>Recall is particularly low for small deer: 4/107 (3.7%) for reference boxes occupying less than 10% of the image, compared with 22/120 (18.3%) for 10&ndash;30% and 12/48 (25.0%) for at least 30%. These are descriptive results from one split and one training seed. Unannotated deer can contaminate background training samples and inflate apparent false positives. Empty-scene performance has not been evaluated, and these results do not establish reliable deployment performance.</p>
 
-                <h4>Integration Status and Reproducibility</h4>
-                <p>The detector exports original-pixel boxes for downstream classification. The age-classifier CSV parser accepted the export schema, but no joint age or antler inference was run. Selecting the highest-score box yields a target on 135/275 images; only 28 selected boxes match a supplied reference at IoU &ge; 0.5. This schema check is not evidence of successful end-to-end classification. A shared team evaluation split and measured detector-to-classifier experiments remain necessary.</p>
+                <h5>Implementation and Integration Status</h5>
+                <p>The detector exports original-pixel boxes for downstream classification. The age-classifier CSV parser accepted the export schema, but no joint age or antler inference was run. Selecting the highest-score box yields a target on 135/275 images; only 28 selected boxes match a supplied reference at IoU &ge; 0.5. End-to-end classification remains unevaluated and requires a shared team test split.</p>
                 <p>Implementation, configuration, tests and the standalone Colab notebook are available in the <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/tree/85150eaf5100150e5562ac8437fef8476e7412c5/baselines/deer_detection">classical detection component</a>. See its <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/85150eaf5100150e5562ac8437fef8476e7412c5/baselines/deer_detection/README.md">run instructions</a> and <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/85150eaf5100150e5562ac8437fef8476e7412c5/baselines/deer_detection/docs/METHOD.md">method and partition provenance</a>. Links are pinned to the evaluated code version.</p>
                 <p>Download the webpage's result snapshot: <a href="results/classical-deer-detection/metrics.json">full metrics (JSON)</a>, <a href="results/classical-deer-detection/metrics.csv">metrics table (CSV)</a>, <a href="results/classical-deer-detection/box_size_breakdown.csv">box-size breakdown (CSV)</a>, and <a href="results/classical-deer-detection/historical_model_comparison.json">historical comparison (JSON)</a>.</p>
             </section>
