@@ -18,3 +18,47 @@ th,td {
     padding: 10px;
     border: 2px solid black;
 }
+
+.experiment .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.experiment h5 {
+    font-size: 1em;
+    font-weight: bold;
+    font-style: normal;
+    margin: 1em 0;
+}
+
+.experiment caption {
+    margin-bottom: 10px;
+}
+
+.experiment .result-figures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.experiment figure {
+    flex: 1 1 360px;
+    min-width: 0;
+    margin: 0;
+}
+
+.experiment img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.experiment figcaption {
+    margin-top: 10px;
+    text-align: center;
+}
+
+.experiment a {
+    overflow-wrap: anywhere;
+}
