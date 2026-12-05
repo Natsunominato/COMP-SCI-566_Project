@@ -87,9 +87,8 @@ Outputs go to `runs/`: per-run `best.pt`, `results.json`, and `test_preds.csv`, 
 
 ![Confusion matrices](runs/confusion_matrices.png)
 
-Cropping to the deer improves accuracy from 0.75 to 0.85 and antlered F1 from 0.67 to 0.75. The main gain is fewer false positives (150 → 49 antlerless deer called antlered), at the cost of some recall (85% → 73%). Note that the crops use ground-truth boxes, so this is an upper bound for a crop-based pipeline.
+Cropping to the deer improves accuracy from 0.75 to 0.85 and antlered F1 from 0.6738 to 0.7488. Precision rises by 0.2105 (0.5562 → 0.7667) while recall falls by 0.1227 (0.8545 → 0.7318). The full-image model's low precision was limiting its F1, so the precision gain outweighs the recall loss. Specifically, false positives drop from 150 to 49 antlerless deer called antlered, while missed antlered deer rise from 32 to 59. Note that the crops use ground-truth boxes, so these results are likely an upper bound for a crop-based pipeline.
 
 ## References
 
-1. Machine Learning Marathon 2026. https://ml-marathon.wisc.edu/
-2. Snapshot Wisconsin: Oh Deer, Kaggle. https://www.kaggle.com/competitions/snapshot-wi-oh-deer/overview
+1. Snapshot Wisconsin: Oh Deer, Kaggle. https://www.kaggle.com/competitions/snapshot-wi-oh-deer/overview
