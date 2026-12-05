@@ -85,7 +85,7 @@ Outputs go to `runs/`: per-run `best.pt`, `results.json`, and `test_preds.csv`, 
 | Full image | 0.30 | 0.7514 | 0.7365 | 0.6738 | 0.5562 | 0.8545 |
 | Cropped box | 0.65 | 0.8525 | 0.8222 | 0.7488 | 0.7667 | 0.7318 |
 
-![Confusion matrices](confusion_matrices.png)
+![Confusion matrices](runs/confusion_matrices.png)
 
 Cropping to the deer improves accuracy from 0.75 to 0.85 and antlered F1 from 0.67 to 0.75. The main gain is fewer false positives (150 → 49 antlerless deer called antlered), at the cost of some recall (85% → 73%). Note that the crops use ground-truth boxes, so this is an upper bound for a crop-based pipeline.
 
