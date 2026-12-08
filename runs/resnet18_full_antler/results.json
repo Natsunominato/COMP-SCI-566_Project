@@ -1,0 +1,30 @@
+{
+  "run": "resnet18_full_antler",
+  "threshold": 0.3,
+  "val": {
+    "f1": 0.6454033771106942,
+    "precision": 0.549520766773163,
+    "recall": 0.7818181818181819,
+    "accuracy": 0.7418032786885246
+  },
+  "test": {
+    "f1": 0.6738351254480287,
+    "precision": 0.5562130177514792,
+    "recall": 0.8545454545454545,
+    "accuracy": 0.7513661202185792
+  },
+  "args": {
+    "data_dir": "baseline-antler-detection/oh-deer-data",
+    "img_dir": "baseline-antler-detection/oh-deer-data/Snapshot_WI-Oh_Deer_Photos/Deer",
+    "mode": "full",
+    "target": "antler",
+    "arch": "resnet18",
+    "epochs": 5,
+    "batch_size": 8,
+    "lr": 0.0001,
+    "size": 224,
+    "workers": 4,
+    "seed": 42,
+    "out_dir": "runs"
+  }
+}

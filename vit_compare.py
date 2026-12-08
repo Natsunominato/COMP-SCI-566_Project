@@ -12,6 +12,7 @@ Usage:
   python vit_compare.py probe                       # all BACKBONES
   python vit_compare.py probe --backbones dinov2_b224 bioclip2
   python vit_compare.py finetune --backbone dinov2_b224 --task antler --seed 0
+  python vit_compare.py export-ft                   # test predictions of fine-tunes
 """
 
 import argparse
@@ -434,10 +435,54 @@ def run_finetune(out_dir: Path, name: str, task: str, epochs: int, lr: float,
                                header=not results.exists())
 
 
+def load_finetuned(out_dir: Path, tag: str):
+    """Rebuild a fine-tuned 3-class model from its checkpoint (task "comp")."""
+    task, rest = tag.split("_", 1)
+    name = rest.rsplit("_s", 1)[0]
+    backbone, mean, std, res = build_backbone(name)
+    with torch.no_grad():
+        dim = backbone(torch.zeros(1, 3, res, res)).shape[-1]
+    classes = sorted(set(labels_for(split_table(out_dir, "train"), task)))
+    model = Classifier(backbone, dim, len(classes))
+    model.load_state_dict(torch.load(out_dir / "vit" / "checkpoints" / f"{tag}.pt",
+                                     map_location="cpu"))
+    return model.eval(), eval_transform(res, mean, std), classes
+
+
+def run_export_ft(out_dir: Path, batch: int, workers: int) -> None:
+    """Per-image test predictions of every saved 3-class fine-tune (same
+    flip-averaged inference as run_finetune), checked against the logged F1."""
+    log = pd.read_csv(out_dir / "experiments" / "vit_finetune.csv").set_index("run")
+    test = split_table(out_dir, "test")
+    for ckpt in sorted((out_dir / "vit" / "checkpoints").glob("comp_*_s*.pt")):
+        tag = ckpt.stem
+        path = out_dir / "predictions" / f"vit_ft_{tag[len('comp_'):]}__test.csv"
+        if path.exists() or tag not in log.index:
+            continue
+        model, tf, classes = load_finetuned(out_dir, tag)
+        model = model.cuda()
+        dl = torch.utils.data.DataLoader(ImageList(test["path"], tf), batch_size=batch,
+                                         num_workers=workers)
+        preds = []
+        with torch.no_grad():
+            for x in dl:
+                x = x.cuda(non_blocking=True)
+                with torch.autocast("cuda", dtype=torch.float16):
+                    pr = model(x).softmax(1) + model(torch.flip(x, dims=[3])).softmax(1)
+                preds.extend(classes[i] for i in pr.argmax(1).tolist())
+        f1 = comp_f1(comp_labels(test), preds)
+        print(f"{tag}: test comp F1 {f1:.4f} (logged {log.loc[tag, 'test_comp_f1']:.4f})",
+              flush=True)
+        pd.DataFrame({"filename": test.filename, "pred": preds}).to_csv(path, index=False)
+        del model
+        torch.cuda.empty_cache()
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("step", choices=["probe", "probe3", "submit", "finetune"])
+    p.add_argument("step", choices=["probe", "probe3", "submit", "finetune",
+                                      "export-ft"])
     p.add_argument("--specs", nargs="+", default=None,
                    help="probe3: backbones or a+b feature stacks")
     p.add_argument("--spec", default=None, help="submit: probe3 spec to use")
@@ -462,6 +507,8 @@ def main() -> None:
         IMAGE_VARIANT = args.images
         run_probe3(args.out_dir, args.specs or list(BACKBONES), args.batch,
                    args.workers)
+    elif args.step == "export-ft":
+        run_export_ft(args.out_dir, args.batch, args.workers)
     elif args.step == "submit":
         run_submit(args.out_dir, args.spec, args.batch, args.workers)
     else:

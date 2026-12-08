@@ -1,6 +1,8 @@
 Method,Family,Input,Kaggle F1,Age bal. acc,Antler bal. acc,Notes
 Dense SIFT BoVW + Canny edge hist. + linear SVM,Classical,Full frame,0.441,0.661,0.556,
 Dense SIFT BoVW + Canny edge hist. + linear SVM,Classical,GT crop,0.480,0.666,0.578,
+Dense SIFT BoVW + Canny edge hist. + linear SVM,Classical (detector + classifier),Haar (tuned)-detected crop,0.390,0.646,0.516,mean IoU 0.24
+Dense SIFT BoVW + Canny edge hist. + linear SVM,Deep detector + classical classifier,YOLO-detected crop,0.499,0.662,0.600,mean IoU 0.96
 DINOv2-B/448 frozen + logistic (3-class),Classical detector + deep classifier,Haar-detected crop,0.508,0.624,0.636,mean IoU 0.19
 DINOv2-B/448 frozen + logistic (3-class),Classical detector + deep classifier,Haar (tuned)-detected crop,0.556,0.647,0.678,mean IoU 0.24
 DINOv2-B/448 frozen + logistic (3-class),Classical detector + deep classifier,"Haar (hard-neg, override)-detected crop",0.575,0.677,0.668,mean IoU 0.26
@@ -11,6 +13,8 @@ YOLO11-cls tuned 3-seed ensembles,Deep (CNN),GT crop,0.775,0.796,0.831,"age m224
 YOLO11-cls tuned 3-seed ensembles,Deep (CNN),YOLO-detected crop,0.771,0.797,0.826,"age m224 / antler s320, AdamW, 100 ep"
 ResNet18 fine-tune (age only; J. Yan),Deep (CNN),Full frame,-,0.732 ± 0.013,-,age macro-F1 0.742 ± 0.012; 3 seeds
 ResNet18 fine-tune (age only; J. Yan),Deep (CNN),GT crop,-,0.783 ± 0.010,-,age macro-F1 0.798 ± 0.009; 3 seeds
+ResNet18 fine-tune (antler only; J. Chen),Deep (CNN),Full frame,-,-,0.713 ± 0.009,antler macro-F1 0.692 ± 0.023; 3 seeds
+ResNet18 fine-tune (antler only; J. Chen),Deep (CNN),GT crop,-,-,0.802 ± 0.010,antler macro-F1 0.812 ± 0.019; 3 seeds
 DINOv2-B/448 frozen + logistic (3-class),Deep (ViT),Full frame (letterboxed),0.781,0.807,0.823,no fine-tuning
 DINOv2-B/448 frozen + logistic (3-class),Deep (ViT),GT crop,0.814,0.826,0.862,no fine-tuning
 DINOv2-B/448 frozen + logistic (3-class),Deep (ViT),YOLO-detected crop,0.813,0.830,0.855,mean IoU 0.96; fully automatic

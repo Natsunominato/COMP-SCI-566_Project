@@ -1,0 +1,12 @@
+component,stage,params_M,weights_MB,gpu_ms_bs1,gpu_img_s_bs32,gpu_peak_MB_bs32,cpu_ms_bs1,note,hardware
+YOLO11s deer detector,detector,9.43,19.2,3.0,467.0,2006.0,25.3,"640x480 input, raw forward (NMS excluded)",NVIDIA GeForce RTX 4060 Ti / AMD Ryzen 7 9700X 8-Core Processor
+Haar + linear SVM detector (tuned),detector,,0.5,,,,222.8,1 CPU core/image incl. image read; 17.6 img/s with 4 processes,NVIDIA GeForce RTX 4060 Ti / AMD Ryzen 7 9700X 8-Core Processor
+YOLO11-cls ensembles (3x m-224 age + 3x s-320 antler),classifier,47.4,95.7,8.6,425.5,889.0,37.4,6 models,NVIDIA GeForce RTX 4060 Ti / AMD Ryzen 7 9700X 8-Core Processor
+YOLO11-cls single pair (1x age + 1x antler),classifier,15.8,31.9,2.9,1243.9,373.0,13.0,seed-0 models only,NVIDIA GeForce RTX 4060 Ti / AMD Ryzen 7 9700X 8-Core Processor
+ResNet18 pair (age + antler),classifier,22.35,89.6,1.9,1905.6,515.0,8.5,"2 models, 224 px",NVIDIA GeForce RTX 4060 Ti / AMD Ryzen 7 9700X 8-Core Processor
+DINOv2-B/448 frozen + logistic probe,classifier,86.31,345.2,16.8,61.6,1588.0,551.3,flip TTA (2 passes); probe head negligible,NVIDIA GeForce RTX 4060 Ti / AMD Ryzen 7 9700X 8-Core Processor
+DINOv2-B/448 fine-tuned,classifier,86.32,345.3,16.8,61.7,1489.0,557.0,flip TTA (2 passes); one seed,NVIDIA GeForce RTX 4060 Ti / AMD Ryzen 7 9700X 8-Core Processor
+EVA-02-B/448 fine-tuned,classifier,86.35,345.5,22.7,34.8,1848.0,586.6,flip TTA (2 passes); one seed,NVIDIA GeForce RTX 4060 Ti / AMD Ryzen 7 9700X 8-Core Processor
+Dense SIFT + Canny + linear SVM (classical),classifier,0.037,0.2,,,,79.4,1 CPU core incl. image read; 256x256 grayscale,NVIDIA GeForce RTX 4060 Ti / AMD Ryzen 7 9700X 8-Core Processor
+YOLO11s detector -> DINOv2-B/448 probe,pipeline (from JPEG),,,37.7,,,587.6,"per photo incl. JPEG decode, detection, crop, classification",NVIDIA GeForce RTX 4060 Ti / AMD Ryzen 7 9700X 8-Core Processor
+YOLO11s detector -> YOLO11-cls ensembles,pipeline (from JPEG),,,33.0,,,73.8,"per photo incl. JPEG decode, detection, crop, classification",NVIDIA GeForce RTX 4060 Ti / AMD Ryzen 7 9700X 8-Core Processor

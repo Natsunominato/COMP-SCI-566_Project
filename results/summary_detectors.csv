@@ -2,4 +2,4 @@ Detector,AP@0.5,Precision,Recall,s/image (CPU)
 "Haar + linear SVM, their kaggle_final config (Y. Yang)",0.031,0.110,0.123,0.23
 "Haar + linear SVM, tuned on val (128 neg/img, side 640, C 0.1)",0.063,0.268,0.029,0.22
 Haar + linear SVM + hard negatives (SEPARATE: guard overridden),0.149,0.730,0.036,-
-YOLO11s single-class deer detector,0.989,0.992,0.996,- (GPU)
+YOLO11s single-class deer detector,0.989,0.992,0.996,0.025 (8 threads; 0.003 on GPU)

@@ -14,6 +14,8 @@ Crops are made exactly like the GT crops (10% margin, letterboxed square),
 then classified by models trained on GT crops:
   - frozen DINOv2-B/448 + 3-class logistic head (vit_compare probe)
   - YOLO11-cls final seed ensembles (deer_classifier FINAL)
+  - classical dense SIFT + Canny + linear SVM (classical_compare; same GT-crop
+    codebook and val-selected SVM, re-fit deterministically)
 Scores: Kaggle macro F1, per-task balanced accuracy, and F1 by IoU bin.
 
 Usage:
@@ -21,6 +23,7 @@ Usage:
   python detected_crops.py evaluate --detector yolo
   python detected_crops.py evaluate --detector haar
   python detected_crops.py evaluate --detector gt
+  python detected_crops.py evaluate --detector yolo --classifiers classical_sift+canny
   python detected_crops.py report
 """
 
@@ -200,7 +203,39 @@ def yolo_cls_predict(out_dir: Path, files: list):
                      for a, b in zip(pa.argmax(1), pn.argmax(1))])
 
 
-def evaluate(out_dir: Path, detector: str) -> None:
+def classical_predict(out_dir: Path, files: list):
+    """SIFT+Canny linear SVM fit on GT-crop train (selected on val), as in
+    classical_compare.py; encodes the given crops with the same codebook."""
+    from sklearn.metrics import f1_score
+
+    from classical_compare import _encode, build_features, fit_select
+
+    import joblib
+
+    cache = out_dir / "classical" / "crop" / "svm_sift+canny_comp.joblib"
+    if cache.exists():
+        clf = joblib.load(cache)
+    else:
+        feats = build_features(out_dir, "crop", 4)  # cached train/val/test features
+        X = {s: np.hstack(feats[s]) for s in SPLITS}
+        y = {s: comp_labels(pd.read_csv(out_dir / f"{s}.csv")) for s in SPLITS}
+        _, clf, _, _ = fit_select(X["train"], y["train"], X["val"], y["val"],
+                                  lambda t, p: f1_score(t, p, labels=COMP_CLASSES,
+                                                        average="macro", zero_division=0))
+        joblib.dump(clf, cache)
+    centers = np.load(out_dir / "classical" / "crop" / "codebook.npy")
+    with ProcessPoolExecutor(4) as ex:
+        enc = list(ex.map(_encode, [(f, centers) for f in files], chunksize=16))
+    return clf.predict(np.hstack([np.stack([e[0] for e in enc]),
+                                  np.stack([e[1] for e in enc])]))
+
+
+CLASSIFIERS = {"vit_probe_dinov2_b448": vit_probe_predict,
+               "yolo_cls_ensemble": yolo_cls_predict,
+               "classical_sift+canny": classical_predict}
+
+
+def evaluate(out_dir: Path, detector: str, classifiers=tuple(CLASSIFIERS)) -> None:
     from sklearn.metrics import balanced_accuracy_score, f1_score
 
     test = pd.read_csv(out_dir / "test.csv")
@@ -214,9 +249,8 @@ def evaluate(out_dir: Path, detector: str) -> None:
     files = make_crops(out_dir, boxes, detector)
     truth = comp_labels(test)
     rows = []
-    for clf_name, fn in (("vit_probe_dinov2_b448", vit_probe_predict),
-                         ("yolo_cls_ensemble", yolo_cls_predict)):
-        pred = fn(out_dir, files)
+    for clf_name in classifiers:
+        pred = CLASSIFIERS[clf_name](out_dir, files)
         pd.DataFrame({"filename": test.filename, "pred": pred}).to_csv(
             out_dir / "predictions" / f"{clf_name}_det-{detector}__test.csv", index=False)
         row = {"detector": detector, "classifier": clf_name,
@@ -238,7 +272,7 @@ def evaluate(out_dir: Path, detector: str) -> None:
     path = out_dir / "experiments" / "detected_crops.csv"
     old = pd.read_csv(path) if path.exists() else pd.DataFrame()
     if len(old):
-        old = old[old.detector != detector]
+        old = old[~((old.detector == detector) & old.classifier.isin(classifiers))]
     pd.concat([old, pd.DataFrame(rows)]).to_csv(path, index=False)
 
 
@@ -249,6 +283,8 @@ def main() -> None:
     p.add_argument("--detector", choices=["yolo", "haar", "haar_tuned",
                                           "haar_hardneg_override", "gt"],
                    default="yolo")
+    p.add_argument("--classifiers", nargs="+", choices=list(CLASSIFIERS),
+                   default=list(CLASSIFIERS))
     p.add_argument("--model", default="yolo11s.pt")
     p.add_argument("--epochs", type=int, default=50)
     p.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
@@ -256,7 +292,7 @@ def main() -> None:
     if args.step == "train-yolo":
         train_yolo(args.out_dir, args.model, args.epochs)
     elif args.step == "evaluate":
-        evaluate(args.out_dir, args.detector)
+        evaluate(args.out_dir, args.detector, args.classifiers)
     else:
         print(pd.read_csv(args.out_dir / "experiments" / "detected_crops.csv").to_string(index=False))
 
