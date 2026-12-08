@@ -16,6 +16,8 @@ dataset's provided boxes (consistent with MegaDetector output, conf >= 0.95).
 |---|---|---|---|---|---|---|
 | Dense SIFT BoVW + Canny edge hist. + linear SVM | Classical | Full frame | 0.441 | 0.661 | 0.556 |  |
 | Dense SIFT BoVW + Canny edge hist. + linear SVM | Classical | GT crop | 0.480 | 0.666 | 0.578 |  |
+| Dense SIFT BoVW + Canny edge hist. + linear SVM | Classical (detector + classifier) | Haar (tuned)-detected crop | 0.390 | 0.646 | 0.516 | mean IoU 0.24 |
+| Dense SIFT BoVW + Canny edge hist. + linear SVM | Deep detector + classical classifier | YOLO-detected crop | 0.499 | 0.662 | 0.600 | mean IoU 0.96 |
 | DINOv2-B/448 frozen + logistic (3-class) | Classical detector + deep classifier | Haar-detected crop | 0.508 | 0.624 | 0.636 | mean IoU 0.19 |
 | DINOv2-B/448 frozen + logistic (3-class) | Classical detector + deep classifier | Haar (tuned)-detected crop | 0.556 | 0.647 | 0.678 | mean IoU 0.24 |
 | DINOv2-B/448 frozen + logistic (3-class) | Classical detector + deep classifier | Haar (hard-neg, override)-detected crop | 0.575 | 0.677 | 0.668 | mean IoU 0.26 |
@@ -26,26 +28,107 @@ dataset's provided boxes (consistent with MegaDetector output, conf >= 0.95).
 | YOLO11-cls tuned 3-seed ensembles | Deep (CNN) | YOLO-detected crop | 0.771 | 0.797 | 0.826 | age m224 / antler s320, AdamW, 100 ep |
 | ResNet18 fine-tune (age only; J. Yan) | Deep (CNN) | Full frame | - | 0.732 ± 0.013 | - | age macro-F1 0.742 ± 0.012; 3 seeds |
 | ResNet18 fine-tune (age only; J. Yan) | Deep (CNN) | GT crop | - | 0.783 ± 0.010 | - | age macro-F1 0.798 ± 0.009; 3 seeds |
+| ResNet18 fine-tune (antler only; J. Chen) | Deep (CNN) | Full frame | - | - | 0.713 ± 0.009 | antler macro-F1 0.692 ± 0.023; 3 seeds |
+| ResNet18 fine-tune (antler only; J. Chen) | Deep (CNN) | GT crop | - | - | 0.802 ± 0.010 | antler macro-F1 0.812 ± 0.019; 3 seeds |
 | DINOv2-B/448 frozen + logistic (3-class) | Deep (ViT) | Full frame (letterboxed) | 0.781 | 0.807 | 0.823 | no fine-tuning |
 | DINOv2-B/448 frozen + logistic (3-class) | Deep (ViT) | GT crop | 0.814 | 0.826 | 0.862 | no fine-tuning |
 | DINOv2-B/448 frozen + logistic (3-class) | Deep (ViT) | YOLO-detected crop | 0.813 | 0.830 | 0.855 | mean IoU 0.96; fully automatic |
 | DINOv2-B/448 full fine-tune (3-class) | Deep (ViT) | GT crop | 0.825 ± 0.009 | 0.827 ± 0.007 | 0.881 ± 0.009 | 3 seeds, 12 ep |
 | EVA-02-B/448 full fine-tune (3-class) | Deep (ViT) | GT crop | 0.826 ± 0.008 | 0.820 ± 0.018 | 0.877 ± 0.001 | 3 seeds, 12 ep |
 
-## 2. Deer detectors (test split, IoU 0.5)
+Every component - including all three team members' baselines - is trained
+and tested on the same split; their original protocols are reproduced in
+Section 7.
+
+## 2. Accuracy, precision and recall (test split)
+
+**3-class label** (buck = ADULT_ANTLERED, doe = ADULT_ANTLERLESS, fawn =
+YOUNG_ANTLERLESS; macro = unweighted mean over the three classes):
+
+| Method | Acc | Macro P | Macro R | Macro F1 | Buck P / R | Doe P / R | Fawn P / R |
+|---|---|---|---|---|---|---|---|
+| SIFT+Canny SVM, full frame | 0.473 | 0.439 | 0.444 | 0.441 | 0.35 / 0.35 | 0.59 / 0.56 | 0.38 / 0.42 |
+| SIFT+Canny SVM, GT crop | 0.512 | 0.483 | 0.478 | 0.480 | 0.41 / 0.38 | 0.58 / 0.61 | 0.46 / 0.44 |
+| SIFT+Canny SVM, YOLO-detected crop | 0.531 | 0.501 | 0.498 | 0.499 | 0.44 / 0.41 | 0.60 / 0.63 | 0.46 / 0.46 |
+| SIFT+Canny SVM, Haar (tuned)-detected crop | 0.426 | 0.399 | 0.427 | 0.390 | 0.33 / 0.17 | 0.54 / 0.49 | 0.33 / 0.62 |
+| YOLO11n-cls, full frame (letterboxed) | 0.663 | 0.672 | 0.610 | 0.629 | 0.65 / 0.47 | 0.66 / 0.82 | 0.71 / 0.54 |
+| YOLO11n-cls, GT crop | 0.763 | 0.799 | 0.719 | 0.746 | 0.75 / 0.68 | 0.74 / 0.87 | 0.91 / 0.61 |
+| YOLO11-cls tuned, single pair, GT crop | 0.798 | 0.836 | 0.747 | 0.777 | 0.85 / 0.72 | 0.76 / 0.92 | 0.90 / 0.61 |
+| YOLO11-cls tuned ensembles, GT crop | 0.795 | 0.834 | 0.745 | 0.775 | 0.86 / 0.70 | 0.75 / 0.92 | 0.89 / 0.61 |
+| YOLO11-cls tuned ensembles, YOLO-detected crop | 0.790 | 0.830 | 0.740 | 0.771 | 0.84 / 0.70 | 0.75 / 0.91 | 0.90 / 0.61 |
+| DINOv2-B/448 probe, GT crop | 0.829 | 0.863 | 0.786 | 0.814 | 0.90 / 0.75 | 0.78 / 0.93 | 0.90 / 0.67 |
+| DINOv2-B/448 probe, YOLO-detected crop | 0.828 | 0.862 | 0.785 | 0.813 | 0.89 / 0.75 | 0.78 / 0.93 | 0.91 / 0.68 |
+| DINOv2-B/448 probe, Haar (tuned)-detected crop | 0.603 | 0.595 | 0.545 | 0.556 | 0.52 / 0.56 | 0.64 / 0.73 | 0.62 / 0.35 |
+| DINOv2-B/448 fine-tuned, GT crop | 0.842 ± 0.010 | 0.861 ± 0.010 | 0.803 ± 0.009 | 0.825 ± 0.009 | 0.91 / 0.80 | 0.81 / 0.93 | 0.87 / 0.68 |
+| EVA-02-B/448 fine-tuned, GT crop | 0.842 ± 0.005 | 0.883 ± 0.013 | 0.795 ± 0.012 | 0.826 ± 0.008 | 0.93 / 0.78 | 0.79 / 0.95 | 0.93 / 0.65 |
+
+**Per task** (derived from the 3-class prediction; the ResNet18 baselines are
+single-task models). The minority classes, young and antlered, are the
+positives:
+
+| Method | Age acc | Young P | Young R | Young F1 | Antler acc | Antlered P | Antlered R | Antlered F1 |
+|---|---|---|---|---|---|---|---|---|
+| SIFT+Canny SVM, full frame | 0.745 | 0.383 | 0.421 | 0.401 | 0.630 | 0.347 | 0.349 | 0.348 |
+| SIFT+Canny SVM, GT crop | 0.779 | 0.456 | 0.441 | 0.448 | 0.671 | 0.413 | 0.382 | 0.397 |
+| SIFT+Canny SVM, YOLO-detected crop | 0.782 | 0.464 | 0.461 | 0.462 | 0.684 | 0.439 | 0.406 | 0.422 |
+| SIFT+Canny SVM, Haar (tuned)-detected crop | 0.662 | 0.325 | 0.618 | 0.426 | 0.664 | 0.327 | 0.174 | 0.228 |
+| ResNet18 age (J. Yan), full frame | 0.841 ± 0.006 | 0.623 ± 0.014 | 0.548 ± 0.025 | 0.583 ± 0.020 | - | - | - | - |
+| ResNet18 age (J. Yan), GT crop | 0.876 ± 0.009 | 0.729 ± 0.050 | 0.627 ± 0.031 | 0.673 ± 0.013 | - | - | - | - |
+| ResNet18 antler (J. Chen), full frame | - | - | - | - | 0.729 ± 0.034 | 0.523 ± 0.050 | 0.676 ± 0.069 | 0.586 ± 0.013 |
+| ResNet18 antler (J. Chen), GT crop | - | - | - | - | 0.853 ± 0.021 | 0.776 ± 0.071 | 0.684 ± 0.026 | 0.725 ± 0.022 |
+| YOLO11n-cls, full frame (letterboxed) | 0.861 | 0.703 | 0.546 | 0.615 | 0.778 | 0.647 | 0.476 | 0.549 |
+| YOLO11n-cls, GT crop | 0.909 | 0.912 | 0.612 | 0.732 | 0.842 | 0.742 | 0.679 | 0.709 |
+| YOLO11-cls tuned, single pair, GT crop | 0.905 | 0.893 | 0.605 | 0.722 | 0.885 | 0.850 | 0.722 | 0.781 |
+| YOLO11-cls tuned ensembles, GT crop | 0.905 | 0.886 | 0.612 | 0.724 | 0.884 | 0.857 | 0.708 | 0.775 |
+| YOLO11-cls tuned ensembles, YOLO-detected crop | 0.906 | 0.894 | 0.612 | 0.727 | 0.877 | 0.833 | 0.708 | 0.765 |
+| DINOv2-B/448 probe, GT crop | 0.918 | 0.903 | 0.671 | 0.770 | 0.908 | 0.904 | 0.755 | 0.823 |
+| DINOv2-B/448 probe, YOLO-detected crop | 0.921 | 0.911 | 0.678 | 0.777 | 0.902 | 0.893 | 0.745 | 0.812 |
+| DINOv2-B/448 probe, Haar (tuned)-detected crop | 0.825 | 0.624 | 0.349 | 0.447 | 0.729 | 0.520 | 0.561 | 0.540 |
+| DINOv2-B/448 fine-tuned, GT crop | 0.914 ± 0.006 | 0.869 ± 0.030 | 0.680 ± 0.015 | 0.763 ± 0.013 | 0.918 ± 0.001 | 0.906 ± 0.020 | 0.796 ± 0.026 | 0.847 ± 0.006 |
+| EVA-02-B/448 fine-tuned, GT crop | 0.919 ± 0.005 | 0.930 ± 0.032 | 0.653 ± 0.042 | 0.767 ± 0.023 | 0.920 ± 0.002 | 0.929 ± 0.018 | 0.778 ± 0.009 | 0.847 ± 0.002 |
+
+Seeded runs are mean ± sd over 3 seeds. Full per-class numbers:
+[results/full_metrics.csv](results/full_metrics.csv).
+
+## 3. Deer detectors (test split, IoU 0.5)
 
 | Detector | AP@0.5 | Precision | Recall | s/image (CPU) |
 |---|---|---|---|---|
 | Haar + linear SVM, their kaggle_final config (Y. Yang) | 0.031 | 0.110 | 0.123 | 0.23 |
 | Haar + linear SVM, tuned on val (128 neg/img, side 640, C 0.1) | 0.063 | 0.268 | 0.029 | 0.22 |
 | Haar + linear SVM + hard negatives (SEPARATE: guard overridden) | 0.149 | 0.730 | 0.036 | - |
-| YOLO11s single-class deer detector | 0.989 | 0.992 | 0.996 | - (GPU) |
+| YOLO11s single-class deer detector | 0.989 | 0.992 | 0.996 | 0.025 (8 threads; 0.003 on GPU) |
 
 The hard-negative row overrides the detection pipeline's annotation-completeness
 guard in a separate script ([results/haar_hardneg_override_OVERRIDE.md](results/haar_hardneg_override_OVERRIDE.md));
 some mined negatives may be unlabelled deer.
 
-## 3. Where models fail (Kaggle F1 by condition, test split)
+## 4. Speed and efficiency
+
+Hardware: NVIDIA GeForce RTX 4060 Ti / AMD Ryzen 7 9700X 8-Core Processor. CPU timings for deep models use 8 threads; the
+classical features and the Haar detector use one core per image. Deep-model
+timings are the network forward pass on a preprocessed image (fp16 on GPU),
+with flip test-time augmentation where the evaluated model uses it. The
+pipeline rows are measured per photo from the original JPEG on disk
+(decode, detection, crop, classification). Test score: Kaggle macro F1 for
+classifiers and pipelines, AP@0.5 for detectors. Script:
+[tools/benchmark_speed.py](tools/benchmark_speed.py).
+
+| Component | Stage | Test score | Params (M) | Weights (MB) | GPU ms/img (bs 1) | GPU img/s (bs 32) | GPU mem MB (bs 32) | CPU ms/img | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| YOLO11s deer detector | detector | AP@0.5 0.989 | 9.43 | 19.2 | 3.0 | 467.0 | 2006 | 25.3 | 640x480 input, raw forward (NMS excluded) |
+| Haar + linear SVM detector (tuned) | detector | AP@0.5 0.063 | - | 0.5 | - | - | - | 222.8 | 1 CPU core/image incl. image read; 17.6 img/s with 4 processes |
+| YOLO11-cls ensembles (3x m-224 age + 3x s-320 antler) | classifier | 0.775 | 47.40 | 95.7 | 8.6 | 425.5 | 889 | 37.4 | 6 models |
+| YOLO11-cls single pair (1x age + 1x antler) | classifier | 0.777 | 15.80 | 31.9 | 2.9 | 1243.9 | 373 | 13.0 | seed-0 models only |
+| ResNet18 pair (age + antler) | classifier | - (single-task models) | 22.35 | 89.6 | 1.9 | 1905.6 | 515 | 8.5 | 2 models, 224 px |
+| DINOv2-B/448 frozen + logistic probe | classifier | 0.814 | 86.31 | 345.2 | 16.8 | 61.6 | 1588 | 551.3 | flip TTA (2 passes); probe head negligible |
+| DINOv2-B/448 fine-tuned | classifier | 0.825 ± 0.009 | 86.32 | 345.3 | 16.8 | 61.7 | 1489 | 557.0 | flip TTA (2 passes); one seed |
+| EVA-02-B/448 fine-tuned | classifier | 0.826 ± 0.008 | 86.35 | 345.5 | 22.7 | 34.8 | 1848 | 586.6 | flip TTA (2 passes); one seed |
+| Dense SIFT + Canny + linear SVM (classical) | classifier | 0.480 | 0.04 | 0.2 | - | - | - | 79.4 | 1 CPU core incl. image read; 256x256 grayscale |
+| YOLO11s detector -> DINOv2-B/448 probe | pipeline (from JPEG) | 0.813 | - | - | 37.7 | - | - | 587.6 | per photo incl. JPEG decode, detection, crop, classification |
+| YOLO11s detector -> YOLO11-cls ensembles | pipeline (from JPEG) | 0.771 | - | - | 33.0 | - | - | 73.8 | per photo incl. JPEG decode, detection, crop, classification |
+
+## 5. Where models fail (Kaggle F1 by condition, test split)
 
 | method | all | day | night_ir | large | medium | small |
 |---|---|---|---|---|---|---|
@@ -56,29 +139,66 @@ some mined negatives may be unlabelled deer.
 | vit_probe_dinov2_b448_det-haar_tuned | 0.5564 | 0.5379 | 0.5595 | 0.6992 | 0.5598 | 0.5221 |
 | (n images) | 748.0 | 337.0 | 411.0 | 58.0 | 347.0 | 343.0 |
 
-## 4. Reproductions of team members' original experiments
+## 6. Sensitivity to bounding-box errors (age ResNet18, J. Yan)
+
+The age GT-crop ResNet18 is evaluated, without retraining, on deliberately
+wrong boxes: padded on each side by 10% / 20%, shrunk by 10%, or shifted by
+10% of the box size. Shared split: the three shared-split checkpoints.
+Image-level split: their reported study vs our re-run, which uses our
+reproduction of their checkpoint (theirs was not distributed).
+
+| Box | Mean IoU vs GT | Macro-F1 (shared, 3 seeds) | ΔF1 vs GT (shared) | Young recall (shared) | ΔF1, image-level split: reported / re-run |
+|---|---|---|---|---|---|
+| gt | 1.00 | 0.798 ± 0.009 | +0.000 ± 0.000 | 0.627 ± 0.031 | +0.000 / +0.000 |
+| pad10 | 0.75 | 0.800 ± 0.009 | +0.001 ± 0.013 | 0.605 ± 0.024 | -0.023 / -0.018 |
+| pad20 | 0.59 | 0.792 ± 0.005 | -0.006 ± 0.009 | 0.575 ± 0.027 | -0.067 / -0.026 |
+| shrink10 | 0.81 | 0.797 ± 0.016 | -0.001 ± 0.018 | 0.603 ± 0.023 | -0.014 / -0.016 |
+| left10 | 0.83 | 0.793 ± 0.009 | -0.005 ± 0.016 | 0.616 ± 0.017 | +0.002 / +0.001 |
+| right10 | 0.83 | 0.808 ± 0.005 | +0.010 ± 0.013 | 0.616 ± 0.033 | -0.010 / +0.004 |
+| up10 | 0.82 | 0.807 ± 0.003 | +0.009 ± 0.006 | 0.625 ± 0.024 | +0.016 / +0.020 |
+| down10 | 0.86 | 0.788 ± 0.025 | -0.011 ± 0.016 | 0.601 ± 0.021 | -0.023 / -0.002 |
+
+## 7. Reproductions of team members' original experiments
 
 | Component | Metric | Reported | Re-run here |
 |---|---|---|---|
 | Age ResNet18, GT crop (image-level split, seed 42) | test macro-F1 | 0.828 | 0.825 |
 | Age ResNet18, full image (same split) | test macro-F1 | 0.824 | 0.794 |
+| Antler ResNet18, GT crop (image-level split, seed 42) | test macro-F1 | 0.822 | 0.823 |
+| Antler ResNet18, full image (same split) | test macro-F1 | 0.737 | 0.739 |
 | Haar + SVM final protocol (their camera split) | test TP / FP / FN, F1 | 32 / 257 / 243, 0.113 | 32 / 257 / 243, 0.113 |
 
 The image-level split lets photos from the same camera appear in train and
 test; on the camera-grouped split the full-image age model drops to
 0.742 ± 0.012 macro-F1 (3 seeds) and cropping becomes a clear gain.
+The antler re-run uses the same split code and seed and reproduces their 732
+test images exactly; differences come from non-deterministic GPU training.
 
-## 5. Key findings
+## 8. Key findings
 
 1. **Deep >> classical** for attribute classification: best ViT 0.826 ± 0.008 vs
-   SIFT+Canny 0.480 Kaggle F1.
-2. **Cropping to the deer helps every method** (classical, ResNet18, YOLO-cls, ViT).
+   SIFT+Canny 0.480 Kaggle F1. The deep detector is also
+   far better than the classical one (AP@0.5 0.989 vs 0.063) at similar CPU cost
+   (25 ms on 8 threads vs 223 ms on one core) and 3 ms on a GPU.
+2. **Cropping to the deer helps every method** (classical, both ResNet18
+   baselines, YOLO-cls, ViT) on the shared camera-grouped split.
 3. **A good detector costs ~nothing**: DINOv2 probe 0.814 on GT crops vs
-   0.813 on YOLO-detected crops, so the pipeline runs end to end without provided boxes.
-4. **Localization quality drives accuracy**: with Haar boxes, F1 is ~0.31-0.36
-   when the box misses the deer (IoU 0) and ~0.65-0.72 once IoU >= 0.5; the
-   top IoU bin has few images (17-35), so finer trends are noisy
-   (results/detected_crops.csv).
-5. **Night IR and small deer are hardest for the deep models** (about 0.12-0.14
+   0.813 on YOLO-detected crops (classical classifier:
+   0.480 vs 0.499), so the pipeline runs end to end without provided boxes.
+4. **Bad localization hurts, small box errors do not**: Haar boxes (mean IoU ~0.24) cut
+   every classifier's F1 (ViT probe 0.556, classical
+   0.390), but padding, shrinking or shifting a correct box by
+   10-20% (IoU 0.59-0.86) changes the age ResNet18's macro-F1 by at most ~0.01 on the
+   shared split, within seed noise; padding does lower young recall (0.63 -> 0.58 at +20%).
+   The larger drop reported on the image-level split (-0.067 at +20%) was -0.026 in our re-run.
+5. **The weak spot is recall on the minority classes**: even the best models find only
+   ~65-68% of fawns and ~75-80% of antlered deer while keeping precision near 0.9 (Section 2),
+   which biases fawn-to-doe ratios downward unless thresholds are re-tuned.
+6. **Night IR and small deer are hardest for the deep models** (about 0.12-0.14
    lower Kaggle F1 for the ViT probe); the classical and Haar pipelines are
-   uniformly weak and do not show the same pattern (Section 3).
+   uniformly weak and do not show the same pattern (Section 5).
+7. **Speed/accuracy**: the fully automatic YOLO11s -> DINOv2 probe pipeline scores
+   0.813 at ~38 ms/photo on GPU (~0.6 s on CPU); YOLO11s -> YOLO11-cls is
+   0.771 at ~74 ms/photo on CPU, the practical choice without a GPU. The 3-seed
+   YOLO-cls ensembles are 3x the cost of a single model pair for no test gain
+   (0.775 vs 0.777). Fine-tuning ViTs adds ~0.01 F1 over the frozen probe at equal inference cost.

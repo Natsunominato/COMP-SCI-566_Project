@@ -9,9 +9,16 @@ Per test image:
 Every output/predictions/<method>__test.csv (filename,pred with pred in the
 3-class Kaggle label) is scored overall and per group with the Kaggle macro F1.
 
+The metrics step reports, for the same prediction files, the full set of
+classification metrics promised in the proposal (accuracy, precision, recall,
+F1) for the 3-class label and for each binary task derived from it; runs that
+differ only by seed (..._s<N>) are averaged (mean, sd). The team's ResNet18
+baselines (single-task, shared split) are added from their saved outputs.
+
 Usage:
   python analysis_breakdown.py export-vit     # ViT probe test predictions
   python analysis_breakdown.py report
+  python analysis_breakdown.py metrics        # -> experiments/full_metrics.csv
 """
 
 import argparse
@@ -114,15 +121,106 @@ def report(out_dir: Path) -> None:
     print(f"Wrote {path}")
 
 
+TASK_DEF = {  # task -> (index in AGE_ANTLER label, positive/minority class)
+    "age": (0, "YOUNG"), "antler": (1, "ANTLERED")}
+
+
+def task_metrics(t, p, task: str) -> dict:
+    from sklearn.metrics import (accuracy_score, balanced_accuracy_score,
+                                 f1_score, precision_score, recall_score)
+
+    pos = TASK_DEF[task][1]
+    return {f"{task}_acc": accuracy_score(t, p),
+            f"{task}_bal_acc": balanced_accuracy_score(t, p),
+            f"{task}_macro_f1": f1_score(t, p, average="macro", zero_division=0),
+            f"{task}_{pos.lower()}_precision": precision_score(t, p, pos_label=pos, zero_division=0),
+            f"{task}_{pos.lower()}_recall": recall_score(t, p, pos_label=pos, zero_division=0),
+            f"{task}_{pos.lower()}_f1": f1_score(t, p, pos_label=pos, zero_division=0)}
+
+
+def comp_metrics_full(t, p) -> dict:
+    from sklearn.metrics import accuracy_score, precision_recall_fscore_support
+
+    pr, rc, f1, _ = precision_recall_fscore_support(t, p, labels=COMP_CLASSES,
+                                                    zero_division=0)
+    row = {"comp_acc": accuracy_score(t, p), "comp_macro_precision": pr.mean(),
+           "comp_macro_recall": rc.mean(), "comp_macro_f1": f1.mean()}
+    for c, a, b, d in zip(COMP_CLASSES, pr, rc, f1):
+        row.update({f"{c}_precision": a, f"{c}_recall": b, f"{c}_f1": d})
+    for task, (i, _) in TASK_DEF.items():
+        row.update(task_metrics([v.split("_")[i] for v in t],
+                                [v.split("_")[i] for v in p], task))
+    return row
+
+
+def resnet_rows(root: Path) -> list:
+    """ResNet18 baselines on the shared split (one task each, 3 seeds)."""
+    import json
+
+    rows = []
+    for mode in ("full", "crop"):  # age: confusion matrix [[AA, AY], [YA, YY]]
+        for f in sorted(root.glob(f"output/team/age_shared_s*/results_resnet18_{mode}.json")):
+            cm = json.loads(f.read_text())["confusion_matrix_true_adult_young"]
+            t = ["ADULT"] * (cm[0][0] + cm[0][1]) + ["YOUNG"] * (cm[1][0] + cm[1][1])
+            p = (["ADULT"] * cm[0][0] + ["YOUNG"] * cm[0][1]
+                 + ["ADULT"] * cm[1][0] + ["YOUNG"] * cm[1][1])
+            rows.append({"method": f"resnet18_age_{mode}_{f.parent.name[-3:]}",
+                         **task_metrics(t, p, "age")})
+    for mode, tag in (("full", "full"), ("gt_crop", "crop")):
+        for d in sorted(root.glob("output/team/antler_shared_s*")):
+            f = d / f"resnet18_{mode}_antler"
+            if not (f / "results.json").exists():
+                continue
+            thr = json.loads((f / "results.json").read_text())["threshold"]
+            pr = pd.read_csv(f / "test_preds.csv")
+            lab = lambda v: np.where(v, "ANTLERED", "ANTLERLESS")
+            rows.append({"method": f"resnet18_antler_{tag}_{d.name[-3:]}",
+                         **task_metrics(lab(pr.label > 0.5), lab(pr.prob > thr), "antler")})
+    return rows
+
+
+def full_metrics(out_dir: Path) -> pd.DataFrame:
+    import re
+
+    test = pd.read_csv(out_dir / "test.csv")
+    truth = dict(zip(test.filename, comp_labels(test)))
+    rows = []
+    for f in sorted((out_dir / "predictions").glob("*__test.csv")):
+        pred = pd.read_csv(f)
+        assert len(pred) == len(test) and set(pred.filename) == set(truth), f
+        rows.append({"method": f.name.split("__")[0],
+                     **comp_metrics_full([truth[x] for x in pred.filename],
+                                         list(pred.pred))})
+    rows += resnet_rows(out_dir.parent)
+    df = pd.DataFrame(rows)
+    df["group"] = [re.sub(r"_s\d+$", "", m) for m in df.method]
+    num = df.columns.drop(["method", "group"])
+    g = df.groupby("group", sort=False)
+    out = g[num].mean().round(4)
+    sd = g[num].std().round(4).add_suffix("_sd")
+    out = out.join(sd).assign(n_seeds=g.size())
+    out = out[[c for c in out.columns if not (c.endswith("_sd") and out[c].isna().all())]]
+    path = out_dir / "experiments" / "full_metrics.csv"
+    out.to_csv(path)
+    show = ["n_seeds", "comp_acc", "comp_macro_precision", "comp_macro_recall",
+            "comp_macro_f1", "age_acc", "age_young_precision", "age_young_recall",
+            "antler_acc", "antler_antlered_precision", "antler_antlered_recall"]
+    print(out[show].to_string())
+    print(f"Wrote {path}")
+    return out
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("step", choices=["export-vit", "report"])
+    p.add_argument("step", choices=["export-vit", "report", "metrics"])
     p.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     p.add_argument("--spec", default="dinov2_b448")
     args = p.parse_args()
     if args.step == "export-vit":
         export_vit(args.out_dir, args.spec)
+    elif args.step == "metrics":
+        full_metrics(args.out_dir)
     else:
         report(args.out_dir)
 
