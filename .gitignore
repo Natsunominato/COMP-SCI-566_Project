@@ -206,6 +206,9 @@ tempCodeRunnerFile.py
 # Ruff stuff:
 .ruff_cache/
 
+# Project data
+/baseline-antler-detection/oh-deer-data/
+
 # PyPI configuration file
 .pypirc
 

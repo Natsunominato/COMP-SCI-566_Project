@@ -1,6 +1,8 @@
 # COMP-SCI-566_Project
 A project for CS 566: Computer Vision, Fall 2026
 
+Deer age and antler classification from trail-camera images for the Snapshot Wisconsin: Oh Deer challenge.
+
 ## Components
 
 | Component | Author | Location |
@@ -8,6 +10,7 @@ A project for CS 566: Computer Vision, Fall 2026
 | Age/antler classifiers (YOLO11-cls, ViT), Kaggle submission | Jonathan Gregory | [deer_classifier.py](deer_classifier.py), [vit_compare.py](vit_compare.py) |
 | Age classification baseline (ResNet18, full frame vs crop) | Jiatong Yan | [age_classification/](age_classification/OhDeer_Age_GitHub_Ready/README.md) |
 | Classical deer detection baseline (Haar + linear SVM) | Yutong Yang | [baselines/deer_detection/](baselines/deer_detection/README.md), [final results](baselines/deer_detection/results/final/README.md) |
+| Antler classification baseline (ResNet18, full frame vs GT crop) | Jacky Chen | [baseline-antler-detection/](baseline-antler-detection/README.md), results in [runs/](runs/results_table.csv) |
 | Project webpage and proposal | Jacky Chen | [web/](web/cs566.html) |
 
 ## Running locally

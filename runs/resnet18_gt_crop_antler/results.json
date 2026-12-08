@@ -1,0 +1,30 @@
+{
+  "run": "resnet18_gt_crop_antler",
+  "threshold": 0.65,
+  "val": {
+    "f1": 0.7644230769230769,
+    "precision": 0.8112244897959183,
+    "recall": 0.7227272727272728,
+    "accuracy": 0.8661202185792349
+  },
+  "test": {
+    "f1": 0.7488372093023256,
+    "precision": 0.7666666666666667,
+    "recall": 0.7318181818181818,
+    "accuracy": 0.8524590163934426
+  },
+  "args": {
+    "data_dir": "baseline-antler-detection/oh-deer-data",
+    "img_dir": "baseline-antler-detection/oh-deer-data/Snapshot_WI-Oh_Deer_Photos/Deer",
+    "mode": "gt_crop",
+    "target": "antler",
+    "arch": "resnet18",
+    "epochs": 5,
+    "batch_size": 8,
+    "lr": 0.0001,
+    "size": 224,
+    "workers": 4,
+    "seed": 42,
+    "out_dir": "runs"
+  }
+}
