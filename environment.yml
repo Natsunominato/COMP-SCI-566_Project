@@ -8,7 +8,12 @@ dependencies:
   - pandas
   - scikit-learn
   - matplotlib
+  - pillow
+  - joblib
   - pip:
       - torch
       - torchvision
       - ultralytics
+      - timm
+      - open_clip_torch
+      - opencv-python

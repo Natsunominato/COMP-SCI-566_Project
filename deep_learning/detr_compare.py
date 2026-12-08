@@ -12,10 +12,10 @@ camera-grouped val/test split as the classifiers (run deer_classifier.py
 split first).
 
 Usage:
-  python detr_compare.py build
-  python detr_compare.py train --model rtdetr-l.pt --epochs 50
-  python detr_compare.py train --model yolo11s.pt --epochs 50
-  python detr_compare.py report
+  python deep_learning/detr_compare.py build
+  python deep_learning/detr_compare.py train --model rtdetr-l.pt --epochs 50
+  python deep_learning/detr_compare.py train --model yolo11s.pt --epochs 50
+  python deep_learning/detr_compare.py report
 """
 
 import argparse

@@ -19,21 +19,25 @@ then classified by models trained on GT crops:
 Scores: Kaggle macro F1, per-task balanced accuracy, and F1 by IoU bin.
 
 Usage:
-  python detected_crops.py train-yolo
-  python detected_crops.py evaluate --detector yolo
-  python detected_crops.py evaluate --detector haar
-  python detected_crops.py evaluate --detector gt
-  python detected_crops.py evaluate --detector yolo --classifiers classical_sift+canny
-  python detected_crops.py report
+  python deep_learning/detected_crops.py train-yolo
+  python deep_learning/detected_crops.py evaluate --detector yolo
+  python deep_learning/detected_crops.py evaluate --detector haar
+  python deep_learning/detected_crops.py evaluate --detector gt
+  python deep_learning/detected_crops.py evaluate --detector yolo --classifiers classical_sift+canny
+  python deep_learning/detected_crops.py report
 """
 
 import argparse
 import json
+import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]
+                       / "baselines" / "classical_classification"))  # classical_compare
 
 from deer_classifier import (DEFAULT_DATA_DIR, DEFAULT_OUT_DIR, SPLITS,
                              _prepare_image, final_weights, photos_dir,

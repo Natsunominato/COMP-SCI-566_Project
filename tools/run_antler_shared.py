@@ -1,4 +1,4 @@
-"""Re-run the antler ResNet18 baseline (baseline-antler-detection/) unchanged.
+"""Re-run the antler ResNet18 baseline (baselines/antler_classification/) unchanged.
 
 Their evaluate.py trains the full-image and GT-crop models with train.py and
 reads splits from <data-dir>/splits/{train,val,test}.csv, creating them only if
@@ -26,7 +26,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-PKG = ROOT / "baseline-antler-detection"
+PKG = ROOT / "baselines" / "antler_classification"
 DATA = ROOT / "snapshot-wi-oh-deer"
 IMAGES = DATA / "Snapshot_WI-Oh_Deer_Photos" / "Deer"
 TEAM = ROOT / "output" / "team"
@@ -101,7 +101,7 @@ def main() -> None:
     shared_splits(shared)
     for seed in SEEDS:
         run_eval(shared, TEAM / f"antler_shared_s{seed}", seed)
-    ref = set(pd.read_csv(ROOT / "runs/resnet18_gt_crop_antler/test_preds.csv").filename)
+    ref = set(pd.read_csv(PKG / "runs/resnet18_gt_crop_antler/test_preds.csv").filename)
     got = set(pd.read_csv(orig / "splits" / "test.csv").filename)
     print(f"original-protocol test images matching their committed run: {len(ref & got)}/{len(ref)}")
     summary()

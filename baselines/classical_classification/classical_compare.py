@@ -15,11 +15,12 @@ Inputs: output/images/{crop,full}/ (letterboxed squares from
 `deer_classifier.py build`), output/{train,val,test}.csv.
 
 Usage:
-  python classical_compare.py                 # crop + full, all feature sets
-  python classical_compare.py --variants crop --workers 4
+  python baselines/classical_classification/classical_compare.py                 # crop + full, all feature sets
+  python baselines/classical_classification/classical_compare.py --variants crop --workers 4
 """
 
 import argparse
+import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -28,7 +29,8 @@ import cv2
 import numpy as np
 import pandas as pd
 
-from deer_classifier import DEFAULT_OUT_DIR, SPLITS, TASKS
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "deep_learning"))
+from deer_classifier import DEFAULT_OUT_DIR, SPLITS, TASKS  # noqa: E402  (shared split)
 
 SIZE = 256          # images are resized to SIZE x SIZE grayscale
 STEP, KP_SIZE = 8, 16  # dense SIFT grid spacing / keypoint diameter (px)

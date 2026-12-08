@@ -174,7 +174,7 @@ def speed_table(det, yd, hf) -> pd.DataFrame:
 
 def bbox_table() -> pd.DataFrame:
     a = pd.read_csv(O / "team" / "age_bbox_summary.csv").set_index("condition")
-    rep_ = pd.read_csv(ROOT / "age_classification/OhDeer_Age_GitHub_Ready/"
+    rep_ = pd.read_csv(ROOT / "baselines/age_classification/"
                        "bbox_perturbation_results/summary.csv",
                        encoding="utf-8-sig").set_index("condition")
     return pd.DataFrame([{

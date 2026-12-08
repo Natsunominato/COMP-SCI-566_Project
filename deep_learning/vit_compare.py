@@ -9,10 +9,10 @@ Stage 1  probe     frozen backbone features (+ horizontal-flip average) and a
 Stage 2  finetune  full fine-tune of one backbone; best epoch chosen on val
 
 Usage:
-  python vit_compare.py probe                       # all BACKBONES
-  python vit_compare.py probe --backbones dinov2_b224 bioclip2
-  python vit_compare.py finetune --backbone dinov2_b224 --task antler --seed 0
-  python vit_compare.py export-ft                   # test predictions of fine-tunes
+  python deep_learning/vit_compare.py probe                       # all BACKBONES
+  python deep_learning/vit_compare.py probe --backbones dinov2_b224 bioclip2
+  python deep_learning/vit_compare.py finetune --backbone dinov2_b224 --task antler --seed 0
+  python deep_learning/vit_compare.py export-ft                   # test predictions of fine-tunes
 """
 
 import argparse

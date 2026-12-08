@@ -16,18 +16,20 @@ differ only by seed (..._s<N>) are averaged (mean, sd). The team's ResNet18
 baselines (single-task, shared split) are added from their saved outputs.
 
 Usage:
-  python analysis_breakdown.py export-vit     # ViT probe test predictions
-  python analysis_breakdown.py report
-  python analysis_breakdown.py metrics        # -> experiments/full_metrics.csv
+  python tools/analysis_breakdown.py export-vit     # ViT probe test predictions
+  python tools/analysis_breakdown.py report
+  python tools/analysis_breakdown.py metrics        # -> experiments/full_metrics.csv
 """
 
 import argparse
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from deer_classifier import DEFAULT_DATA_DIR, DEFAULT_OUT_DIR, photos_dir
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "deep_learning"))
+from deer_classifier import DEFAULT_DATA_DIR, DEFAULT_OUT_DIR, photos_dir  # noqa: E402
 
 COMP_CLASSES = ["ADULT_ANTLERED", "ADULT_ANTLERLESS", "YOUNG_ANTLERLESS"]
 NIGHT_SAT = 12

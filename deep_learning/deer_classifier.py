@@ -22,10 +22,10 @@ Steps:
            Snapshot_WI-Oh_Deer_Photos_Test -> output/submission_<variant>.csv
 
 Examples:
-  python deer_classifier.py split build
-  python deer_classifier.py train --variant crop --task age --epochs 10
-  python deer_classifier.py compare
-  python deer_classifier.py sweep --variant crop
+  python deep_learning/deer_classifier.py split build
+  python deep_learning/deer_classifier.py train --variant crop --task age --epochs 10
+  python deep_learning/deer_classifier.py compare
+  python deep_learning/deer_classifier.py sweep --variant crop
 """
 
 import argparse
@@ -38,7 +38,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]  # repository root
 DEFAULT_DATA_DIR = ROOT / "snapshot-wi-oh-deer"
 DEFAULT_OUT_DIR = ROOT / "output"
 

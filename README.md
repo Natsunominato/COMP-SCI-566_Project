@@ -73,10 +73,11 @@ Main findings:
 
 | Component | Author | Location |
 |---|---|---|
-| Age/antler deep machine learning classifiers (YOLO11-cls, ViT), classical SIFT/Canny classifier, detected-crop pipeline, shared split, Kaggle submission | Jonathan Gregory | [deer_classifier.py](deer_classifier.py), [vit_compare.py](vit_compare.py), [classical_compare.py](classical_compare.py), [detected_crops.py](detected_crops.py) |
-| Age classification baseline (ResNet18, full frame vs crop) and bounding-box robustness | Jiatong Yan | [age_classification/](age_classification/OhDeer_Age_GitHub_Ready/README.md) |
+| Deep-learning age/antler classifiers (YOLO11-cls, ViT), YOLO11s deer detector, detected-crop pipeline, shared split, Kaggle submission | Jonathan Gregory | [deep_learning/](deep_learning/README.md) |
+| Classical classification baseline (dense SIFT + Canny + linear SVM) | Jonathan Gregory | [baselines/classical_classification/](baselines/classical_classification/README.md) |
+| Age classification baseline (ResNet18, full frame vs crop) and bounding-box robustness | Jiatong Yan | [baselines/age_classification/](baselines/age_classification/README.md) |
 | Classical deer detection baseline (Haar + linear SVM) | Yutong Yang | [baselines/deer_detection/](baselines/deer_detection/README.md), [final results](baselines/deer_detection/results/final/README.md) |
-| Antler classification baseline (ResNet18, full frame vs GT crop) | Jacky Chen | [baseline-antler-detection/](baseline-antler-detection/README.md), results in [runs/](runs/results_table.csv) |
+| Antler classification baseline (ResNet18, full frame vs GT crop) | Jacky Chen | [baselines/antler_classification/](baselines/antler_classification/README.md) |
 | Project webpage and proposal | Jacky Chen | [web/](web/cs566.html) |
 
 ## Data and evaluation protocol
@@ -91,7 +92,7 @@ Main findings:
   one (of 500 tried) that best preserves class balance.
 - **Model selection** (hyper-parameters, epochs, probe regularization) uses **val only**. Test is
   scored once.
-- **Image variants**, built by `deer_classifier.py build`:
+- **Image variants**, built by `deep_learning/deer_classifier.py build`:
   - `raw`: the original 4:3 frame. Ultralytics center-crops it to a square, which cuts off the edges.
   - `full`: the whole frame letterboxed (padded) to a square.
   - `crop`: the GT box plus a 10% margin, letterboxed to a square.
@@ -109,27 +110,29 @@ Main findings:
 ## Repository layout
 
 ```
-deer_classifier.py      YOLO11-cls pipeline: EDA, split, image variants, train/compare/sweep, ensembles, Kaggle predict
-vit_compare.py          ViT backbones (DINOv2, DINOv3, EVA-02, BioCLIP 2): frozen probes, 3-class probe, fine-tune, submit
-classical_compare.py    Classical classifier: dense RootSIFT bag of words + Canny edge-orientation histograms + linear SVM
-detected_crops.py       YOLO11s deer detector; classify detector crops (YOLO / Haar / GT boxes); F1 by IoU bin
-analysis_breakdown.py   Error breakdown (day vs night-IR, deer size) and full accuracy/precision/recall tables
-detr_compare.py         RT-DETR vs YOLO detection-as-classification (scaffolded; not run for the reported results)
-tools/
+deep_learning/          Deep-learning pipelines (README inside)
+  deer_classifier.py      shared data prep (EDA, split, image variants) + YOLO11-cls train/sweep/ensembles, Kaggle predict
+  vit_compare.py          ViT backbones (DINOv2, DINOv3, EVA-02, BioCLIP 2): probes, fine-tunes, submit
+  detected_crops.py       YOLO11s deer detector; classify detected crops (YOLO / Haar / GT boxes); F1 by IoU bin
+  detr_compare.py         RT-DETR vs YOLO detection-as-classification (scaffolded; not run)
+  CS_566_Project.ipynb    original Colab notebook that deer_classifier.py was ported from
+baselines/              Team baselines, one self-contained folder each (README inside)
+  deer_detection/           Haar + linear SVM deer detector (`python -m ohdeer`)
+  age_classification/       age ResNet18 + bounding-box perturbation study
+  antler_classification/    antler ResNet18 (+ runs/ with its original results)
+  classical_classification/ dense SIFT + Canny + linear SVM classifier
+tools/                  Cross-component scripts
   export_team_split.py        write splits/ in each component's format
   tune_haar.py                tune the Haar detector inside its own pipeline (val-selected)
   haar_hardneg_experiment.py  separate experiment: Haar with hard-negative mining (overrides a safety guard)
   run_antler_shared.py        rerun the antler ResNet18 baseline (original protocol + shared split)
   run_age_bbox_shared.py      rerun the age bounding-box robustness study (shared split + original)
+  analysis_breakdown.py       error breakdown (day/night, deer size) and full accuracy/precision/recall tables
   benchmark_speed.py          speed/size/memory of every model and of the end-to-end pipelines
   build_results.py            collect output/ into results/*.csv and RESULTS.md
 splits/                 shared camera-grouped split
 results/                committed summary CSVs behind RESULTS.md
-age_classification/     age ResNet18 baseline + bounding-box perturbation study
-baseline-antler-detection/, runs/   antler ResNet18 baseline and its results
-baselines/deer_detection/           Haar + SVM detector package (`python -m ohdeer`)
 web/                    project webpage
-CS_566_Project.ipynb    original Colab notebook that deer_classifier.py was ported from
 ```
 
 `output/` (all runs, models, predictions) and `snapshot-wi-oh-deer/` (data) are gitignored.
@@ -145,47 +148,47 @@ conda env create -f environment.yml
 conda activate cs566
 
 # 1. Data: plots, camera-grouped split, image variants, team split files
-python deer_classifier.py eda split build
+python deep_learning/deer_classifier.py eda split build
 python tools/export_team_split.py
 
 # 2. CNN classifiers (YOLO11-cls)
-python deer_classifier.py compare          # raw vs full vs crop, identical settings
-python deer_classifier.py sweep --variant crop
-python deer_classifier.py final            # tuned 3-seed ensembles on val/test
+python deep_learning/deer_classifier.py compare          # raw vs full vs crop, identical settings
+python deep_learning/deer_classifier.py sweep --variant crop
+python deep_learning/deer_classifier.py final            # tuned 3-seed ensembles on val/test
 
 # 3. ViT classifiers
-python vit_compare.py probe3                                  # frozen backbones, 3-class head
-python vit_compare.py probe3 --images full                    # same, on full frames
-python vit_compare.py finetune --backbone dinov2_b448 --task comp --seed 0
-python vit_compare.py export-ft                               # per-image test predictions of fine-tunes
+python deep_learning/vit_compare.py probe3                                  # frozen backbones, 3-class head
+python deep_learning/vit_compare.py probe3 --images full                    # same, on full frames
+python deep_learning/vit_compare.py finetune --backbone dinov2_b448 --task comp --seed 0
+python deep_learning/vit_compare.py export-ft                               # per-image test predictions of fine-tunes
 
 # 4. Classical classifier (set BLAS to one thread; the script parallelizes itself)
-OMP_NUM_THREADS=1 python classical_compare.py
+OMP_NUM_THREADS=1 python baselines/classical_classification/classical_compare.py
 
 # 5. Detectors and the detected-crop condition
-python detected_crops.py train-yolo
+python deep_learning/detected_crops.py train-yolo
 python tools/tune_haar.py tune && python tools/tune_haar.py final --config "neg128+side640+c0.1"
-python detected_crops.py evaluate --detector yolo     # also: haar, haar_tuned, gt
-python detected_crops.py report
+python deep_learning/detected_crops.py evaluate --detector yolo     # also: haar, haar_tuned, gt
+python deep_learning/detected_crops.py report
 
 # 6. Classmates' baselines on the shared split (ResNet18 age/antler, box robustness)
 python tools/run_antler_shared.py
 python tools/run_age_bbox_shared.py
 
 # 7. Error analysis, full metrics, speed, and the results summary
-python analysis_breakdown.py export-vit && python analysis_breakdown.py report
-python analysis_breakdown.py metrics
+python tools/analysis_breakdown.py export-vit && python tools/analysis_breakdown.py report
+python tools/analysis_breakdown.py metrics
 python tools/benchmark_speed.py              # run on an idle machine
 python tools/build_results.py
 ```
 
-Each classmate's component also runs standalone. See the READMEs linked in the components table.
+Each component also runs standalone; see the README in its folder.
 
 ## Kaggle submission
 
 ```bash
-python deer_classifier.py predict                               # -> output/submission_crop.csv (YOLO ensembles)
-python vit_compare.py submit --spec dinov2_b448+eva02_b448      # -> output/submission_vit_dinov2_b448-eva02_b448.csv
+python deep_learning/deer_classifier.py predict                               # -> output/submission_crop.csv (YOLO ensembles)
+python deep_learning/vit_compare.py submit --spec dinov2_b448+eva02_b448      # -> output/submission_vit_dinov2_b448-eva02_b448.csv
 ```
 
 Both use the provided boxes on the official test photos. Each submission has one row per image

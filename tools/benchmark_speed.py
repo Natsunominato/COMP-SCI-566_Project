@@ -30,7 +30,8 @@ import pandas as pd
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "deep_learning"))
+sys.path.insert(0, str(ROOT / "baselines" / "classical_classification"))
 
 from deer_classifier import (DEFAULT_DATA_DIR, FINAL, MAX_SIDE,  # noqa: E402
                              _letterbox_square, photos_dir)

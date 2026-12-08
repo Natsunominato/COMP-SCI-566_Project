@@ -1,5 +1,5 @@
-"""Re-run the age bounding-box perturbation study (age_classification/
-OhDeer_Age_GitHub_Ready/run_bbox_perturbation.py) unchanged.
+"""Re-run the age bounding-box perturbation study
+(baselines/age_classification/run_bbox_perturbation.py) unchanged.
 
 That script evaluates one frozen GT-crop ResNet18 age checkpoint on GT boxes
 and on deliberately wrong boxes (padded, shrunk, shifted). We run it:
@@ -24,7 +24,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-PKG = ROOT / "age_classification" / "OhDeer_Age_GitHub_Ready"
+PKG = ROOT / "baselines" / "age_classification"
 TEAM = ROOT / "output" / "team"
 CSV = ROOT / "splits" / "age_clean.csv"
 
