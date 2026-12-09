@@ -314,6 +314,8 @@
                 <h5>Error analysis and limitations</h5>
                 <p>The original-configuration rerun matches 92 supplied boxes, produces 741 apparent false positives and misses 656 boxes among 748 test images. The tuned configuration improves precision, but its 2.94% recall at score zero shows that most reference deer remain undetected at that operating point. A different score threshold would trade precision for recall and would require validation-based selection.</p>
                 <p>Annotation completeness remains unverified: background training windows can contain unannotated deer, and some apparent false positives may be real deer outside the supplied boxes. A separate hard-negative-mining experiment that overrides this check is excluded from the comparison here.</p>
+                <h5>Implementation and integration status</h5>
+                <p>The detector implementation is our classical localization contribution; the team subsequently reran, tuned and connected it to downstream classifiers on the shared split. In the team's DINOv2 probe experiment, competition macro-F1 is 0.8143 with provided-box crops, 0.5080 with original Haar crops and 0.5564 with tuned Haar crops. Mean IoU for the Haar crop sources is 0.1936 and 0.2419, respectively. These are classification scores, not detection AP. The crop pipeline selects the highest-score box and falls back to the full frame when no box is available, so classification coverage must not be interpreted as detector recall.</p>
                 <p class="note">Code: <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/tree/main/baselines/deer_detection">detector implementation</a>, <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/main/tools/tune_haar.py">validation tuning script</a>. Data: <a href="results/classical-deer-detection/shared_detection_metrics.csv">shared detection metrics</a>, <a href="results/classical-deer-detection/shared_crop_metrics.csv">crop comparison</a>, <a href="results/classical-deer-detection/haar_shared_kaggle_final_metrics.json">original-configuration metrics</a>, <a href="results/classical-deer-detection/haar_final_test.csv">tuned metrics</a>.</p>
             
 
@@ -342,22 +344,60 @@
     </figure>
 
     <h4>5.3 ResNet18 Age Classifier (Jiatong Yan)</h4>
-    <p>A pretrained ResNet18 is trained to predict adult vs young, with the checkpoint chosen by validation macro F1. Cropping raises age macro F1 from 0.742 to 0.798 and accuracy from 0.841 to 0.876. Combined with the antler model, the two ResNet18s reach 3-class macro F1 of 0.606 on full frames and 0.729 on GT crops.</p>
+    <p>We studied whether focusing on the deer rather than the entire camera-trap scene helps predict age (adult or young). We separately fine-tuned two ImageNet-pretrained ResNet18 binary classifiers: one receives the full image, and the other receives the deer region cropped from its provided bounding box. Both use the same labels and the shared camera-grouped split. We selected checkpoints on the validation data and report test results averaged over three training seeds. Age macro F1 is the unweighted average of adult and young F1. It is a two-class metric, not the 3-class Kaggle macro F1. Combined with the antler model, the two ResNet18s reach 3-class macro F1 of 0.606 on full frames and 0.729 on GT crops.</p>
+    <table>
+        <caption>Table 3. ResNet18 age classification on the 748 test photos, mean &plusmn; standard deviation over 3 seeds.</caption>
+        <thead><tr><th>Metric</th><th>Full frame</th><th>GT crop</th></tr></thead>
+        <tbody>
+            <tr><td>Age macro F1</td><td>0.742 &plusmn; 0.012</td><td>0.798 &plusmn; 0.009</td></tr>
+            <tr><td>Age accuracy</td><td>0.841 &plusmn; 0.006</td><td>0.876 &plusmn; 0.009</td></tr>
+            <tr><td>Young precision</td><td>0.623 &plusmn; 0.014</td><td>0.729 &plusmn; 0.050</td></tr>
+            <tr><td>Young recall</td><td>0.548 &plusmn; 0.025</td><td>0.627 &plusmn; 0.031</td></tr>
+            <tr><td>Young F1</td><td>0.583 &plusmn; 0.020</td><td>0.673 &plusmn; 0.013</td></tr>
+        </tbody>
+    </table>
     <figure>
         <img src="images/results/resnet18_age.png" alt="Age macro F1, macro precision, macro recall and accuracy for ResNet18, full frame vs GT crop.">
         <figcaption>Figure 5. ResNet18 age metrics, mean of 3 seeds. Error bars show the standard deviation.</figcaption>
     </figure>
+    <p>Compared with the full frame, cropping improves age macro F1 from 0.742 to 0.798 and young F1 from 0.583 to 0.673. Young precision and recall both increase. The comparison cannot separate removing the background from enlarging the animal within the input image. Mean young recall is 0.627 even with crops, so missed fawns remain a limitation when estimating fawn-to-doe ratios. These results use provided boxes and are not an evaluation of an automatic detector.</p>
 
     <h3>6. Bounding-Box Sensitivity</h3>
     <figure>
         <img src="images/results/box_robustness.png" alt="ResNet18 age macro F1 for provided, padded boxes; DINOv2 probe F1 for provided, YOLO11s and Haar boxes.">
         <figcaption>Figure 6. Left: ResNet18 age macro F1 with the provided box and padded boxes. Right: the DINOv2-B probe with crops from different box sources.</figcaption>
     </figure>
-    <p>Padding, shrinking or shifting the provided box by 10 to 20% changes age macro F1 by at most about 0.01. With 20% padding, young recall drops from 0.627 to 0.575. YOLO11s boxes (mean IoU 0.96) give the same F1 as the provided boxes. Haar boxes (mean IoU 0.24) lower it from 0.814 to 0.556.</p>
+    <p>To test whether age classification requires well-aligned crops, we held the trained ResNet18 age classifier fixed and perturbed the provided boxes at inference time. Boxes were expanded by 10% or 20% on each side, shrunk by 10%, or shifted horizontally or vertically by 10% of the box size. The same 748 test photos were evaluated with the three shared-split checkpoints, with no retraining.</p>
+    <table>
+        <caption>Table 4. ResNet18 age macro F1 and young recall under box perturbations, mean &plusmn; standard deviation over 3 seeds. IoU is overlap with the provided box.</caption>
+        <thead><tr><th>Box condition</th><th>Mean IoU</th><th>Age macro F1</th><th>Young recall</th></tr></thead>
+        <tbody>
+            <tr><td>Provided box</td><td>1.00</td><td>0.798 &plusmn; 0.009</td><td>0.627 &plusmn; 0.031</td></tr>
+            <tr><td>Pad 10%</td><td>0.75</td><td>0.800 &plusmn; 0.009</td><td>0.605 &plusmn; 0.024</td></tr>
+            <tr><td>Pad 20%</td><td>0.59</td><td>0.792 &plusmn; 0.005</td><td>0.575 &plusmn; 0.027</td></tr>
+            <tr><td>Shrink 10%</td><td>0.81</td><td>0.797 &plusmn; 0.016</td><td>0.603 &plusmn; 0.023</td></tr>
+            <tr><td>Shift left 10%</td><td>0.83</td><td>0.793 &plusmn; 0.009</td><td>0.616 &plusmn; 0.017</td></tr>
+            <tr><td>Shift right 10%</td><td>0.83</td><td>0.808 &plusmn; 0.005</td><td>0.616 &plusmn; 0.033</td></tr>
+            <tr><td>Shift up 10%</td><td>0.82</td><td>0.807 &plusmn; 0.003</td><td>0.625 &plusmn; 0.024</td></tr>
+            <tr><td>Shift down 10%</td><td>0.86</td><td>0.788 &plusmn; 0.025</td><td>0.601 &plusmn; 0.021</td></tr>
+        </tbody>
+    </table>
     <figure>
         <img src="images/results/resnet18_bbox.png" alt="Age macro F1 and young recall for 8 box conditions.">
         <figcaption>Figure 7. Age macro F1 and young recall for all 8 box conditions, mean of 3 seeds.</figcaption>
     </figure>
+    <p>Age macro F1 stays close to the reference value under every perturbation. Differences of about 0.01 or less are within seed variability, so we do not treat them as gains or losses. Young recall is more sensitive to padding, falling from 0.627 to 0.575 at 20% padding.</p>
+    <p>We also compared crop sources with the frozen DINOv2-B probe, which predicts all three classes, so these numbers are 3-class Kaggle macro F1.</p>
+    <table>
+        <caption>Table 5. DINOv2-B probe on the 748 test photos by crop source.</caption>
+        <thead><tr><th>Crop source</th><th>Mean box IoU</th><th>3-class F1</th></tr></thead>
+        <tbody>
+            <tr><td>Provided box</td><td>1.00</td><td>0.814</td></tr>
+            <tr><td>YOLO11s box</td><td>0.96</td><td>0.813</td></tr>
+            <tr><td>Haar + SVM box (tuned)</td><td>0.24</td><td>0.556</td></tr>
+        </tbody>
+    </table>
+    <p>Small changes to a correct box leave age macro F1 nearly unchanged, although young recall can fall. A detector that localizes the deer poorly, such as the Haar detector, lowers 3-class F1 substantially. YOLO11s crops perform nearly the same as provided-box crops, so the pipeline does not need a supplied box at inference time. The perturbation study is a simulation and does not reproduce missed or false detections.</p>
 
     <h3>7. Speed</h3>
     <figure>
@@ -365,7 +405,7 @@
         <figcaption>Figure 8. Classifier forward pass on a preprocessed crop, fp16 on an RTX 4060 Ti (batch 1) and on 8 CPU threads (Ryzen 7 9700X). SIFT + Canny was timed on a single CPU core including image reading.</figcaption>
     </figure>
     <table>
-        <caption>Table 3. Full pipelines timed per photo from the JPEG on disk, including detection, cropping and classification.</caption>
+        <caption>Table 6. Full pipelines timed per photo from the JPEG on disk, including detection, cropping and classification.</caption>
         <thead><tr><th>Pipeline</th><th>3-class F1</th><th>GPU ms/photo</th><th>CPU ms/photo</th></tr></thead>
         <tbody>
             <tr><td>YOLO11s detector, DINOv2-B probe</td><td>0.813</td><td>37.7</td><td>587.6</td></tr>
