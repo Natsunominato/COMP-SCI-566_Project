@@ -58,6 +58,7 @@ figcaption, .caption { font-size: 0.95em; text-align: center; margin-top: 6px; }
 
 /* Two items side by side */
 figure.pair img { width: 49%; vertical-align: top; }
+figure.triple img { width: 32.5%; vertical-align: top; }
 .grid-2 { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: center; }
 .grid-2 > * { flex: 1 1 380px; min-width: 0; }
 .grid-2 img { width: 100%; height: auto; }
@@ -69,4 +70,5 @@ figure.pair img { width: 49%; vertical-align: top; }
 @media (max-width: 700px) {
     body { font-size: 16px; }
     figure.pair img { width: 100%; }
+    figure.triple img { width: 100%; }
 }
