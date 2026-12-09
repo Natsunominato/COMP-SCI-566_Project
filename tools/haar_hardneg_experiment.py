@@ -1,11 +1,11 @@
-"""SEPARATE EXPERIMENT: Haar + SVM detector WITH hard-negative mining.
+"""Separate experiment: the Haar + SVM detector with hard-negative mining.
 
 The deer_detection pipeline deliberately refuses hard-negative mining while
 annotation completeness is unverified (unlabelled deer could be mined as
 "background"). The Snapshot Wisconsin v2 CSV has one box per image and extra
 unannotated deer were observed, so that guard is reasonable.
 
-This script overrides the guard IN THIS PROCESS ONLY to measure what hard
+This script turns the guard off in its own process only, to measure what hard
 negatives would do. It does not edit baselines/deer_detection or any data
 file: it wraps ohdeer.pipeline.validate_manifest at runtime so the manifest
 reports annotation_complete_confirmed=True to train(). Results are written to
@@ -45,11 +45,11 @@ CONFIGS = {  # changes relative to their configs/kaggle_final.json
     "hn1_16": {"hard_negative_rounds": 1, "hard_negatives_per_image": 16},
     "hn2": {"hard_negative_rounds": 2, "hard_negatives_per_image": 8},
 }
-NOTE = """# Guard override - separate experiment
+NOTE = """# Guard override: separate experiment
 
 Hard-negative mining was enabled by overriding the deer_detection pipeline's
 annotation-completeness guard in-process (tools/haar_hardneg_experiment.py).
-The dataset's annotations are NOT confirmed complete: some mined "hard
+The dataset's annotations are not confirmed to be complete, so some mined "hard
 negatives" may be unlabelled deer. Report these results separately from the
 guarded pipeline's results, with this caveat.
 """

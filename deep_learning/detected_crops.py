@@ -7,7 +7,7 @@ The proposal's central comparison is full frame vs ground-truth (GT) crop vs
          (train images, val for checkpoint selection)
   haar   the classical Haar + linear SVM detector (baselines/deer_detection),
          run on the shared split; its predictions.csv is read as-is
-  gt     the provided boxes (sanity check: must reproduce the GT-crop score)
+  gt     the provided boxes (a check: this should reproduce the GT-crop score)
 
 Per test image the highest-confidence box is used (no box -> full frame).
 Crops are made exactly like the GT crops (10% margin, letterboxed square),
@@ -130,7 +130,7 @@ def yolo_boxes(out_dir: Path, split: str = "test") -> pd.DataFrame:
 HAAR_RUNS = {  # Haar+SVM runs whose eval split is our test split
     "haar": Path("team/detection/shared_final"),  # their kaggle_final config
     "haar_tuned": Path("team/detection/tune/final/neg128+side640+c0.1"),
-    # SEPARATE EXPERIMENT: completeness guard overridden (see OVERRIDE.md)
+    # separate experiment with the completeness guard turned off (see OVERRIDE.md)
     "haar_hardneg_override": Path("team/detection/tune/hardneg_override/final/hn1"),
 }
 

@@ -14,7 +14,7 @@ grayscale and resized to 256×256.
 
 | Features | Details | Dim |
 |---|---|---|
-| Dense RootSIFT bag of visual words | SIFT descriptors on a regular grid (8 px step, 16 px keypoints) with the RootSIFT normalization; a 256-word k-means codebook built from **training images only**; a 1×1 + 2×2 spatial pyramid; power and L2 normalized | 1,280 |
+| Dense RootSIFT bag of visual words | SIFT descriptors on a regular grid (8 px step, 16 px keypoints) with the RootSIFT normalization; a 256-word k-means codebook built from training images only; a 1×1 + 2×2 spatial pyramid; power and L2 normalized | 1,280 |
 | Canny edge orientation histograms | Canny edges with thresholds set from the image median; on a 4×4 grid, a 9-bin gradient-orientation histogram of the edge pixels plus edge density per cell | 160 |
 
 The two feature sets are standardized, concatenated and classified with a linear SVM. The SVM's
@@ -47,8 +47,8 @@ Outputs: `output/experiments/classical.csv` and `output/predictions/classical_*_
 
 | Features | Full frame | GT crop | YOLO-detected crop | Haar (tuned)-detected crop |
 |---|---|---|---|---|
-| SIFT | 0.446 | 0.474 | – | – |
-| Canny | 0.414 | 0.439 | – | – |
+| SIFT | 0.446 | 0.474 | - | - |
+| Canny | 0.414 | 0.439 | - | - |
 | SIFT + Canny | 0.441 | 0.480 | 0.499 | 0.390 |
 
 - Cropping helps, but the classical pipeline stays far below the deep models (about 0.83).

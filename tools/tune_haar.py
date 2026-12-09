@@ -8,7 +8,7 @@ Runs baselines/deer_detection (`python -m ohdeer ...`) unchanged. Protocol:
   final  the chosen config is retrained on train+val and evaluated once on
          our held-out test (their "val" slot), same as the untuned run.
 
-Hard-negative mining is NOT tuned: their pipeline deliberately refuses it
+Hard-negative mining is not tuned: their pipeline deliberately refuses it
 while annotation completeness is unverified.
 
 Usage:
