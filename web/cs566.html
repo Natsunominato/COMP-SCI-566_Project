@@ -1,220 +1,405 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Deer Population Dynamic Estimation with Computer Vision</title>
-        <link rel="stylesheet" href="style.css">
-    </head>
-    <body>
-        <main>
-            <h1 class="title">Deer Population Dynamic Estimation with Computer Vision</h1>
-            <h2 class="title">CS 566 — Project Proposal</h2>
-            <p class="title"><strong>Team members: </strong>Yutong Yang (yang844), Jonathan Gregory (jgregory8), Jacky Chen (lchen643), Jiatong Yan (jyan262@wisc.edu)</p>
-            <p class="title"><strong>Repository: </strong>https://github.com/Natsunominato/COMP-SCI-566_Project</p>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deer Population Dynamic Estimation with Computer Vision</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+    <header class="title-block">
+        <h1>Deer Population Dynamic Estimation with Computer Vision</h1>
+        <p class="authors">Jacky Chen, Jonathan Gregory, Jiatong Yan, Yutong Yang</p>
+        <p class="affiliation">CS 566 Final Project, University of Wisconsin&ndash;Madison</p>
+        <p class="links">
+            <a href="https://github.com/Natsunominato/COMP-SCI-566_Project">[Code]</a>
+            <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/main/RESULTS.md">[Results tables]</a>
+            <a href="https://youtu.be/cI1jxshM9x4">[Video]</a>
+        </p>
+    </header>
+
+    <nav class="toc">
+        <a href="#demo">Demo Video</a> |
+        <a href="#proposal">Project Proposal</a> |
+        <a href="#midterm">Midterm Update</a> |
+        <a href="#final">Final Results</a>
+    </nav>
+
+    <h2 id="demo">Demo Video</h2>
+    <div class="video">
+        <iframe src="https://www.youtube-nocookie.com/embed/cI1jxshM9x4" title="Demo video" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+    <p class="caption">If the video does not load, watch it on <a href="https://youtu.be/cI1jxshM9x4">YouTube</a>.</p>
+
+    <h2 id="proposal">Project Proposal</h2>
+    <section class="doc">
+
+            <p class="doc-meta"><strong>CS 566 &mdash; Project Proposal</strong><br>
+            <strong>Team members:</strong> Yutong Yang (yang844), Jonathan Gregory (jgregory8), Jacky Chen (lchen643), Jiatong Yan (jyan262@wisc.edu)<br>
+            <strong>Repository:</strong> https://github.com/Natsunominato/COMP-SCI-566_Project</p>
 
             <h3>1. Problem Statement</h3>
-            <p>
-                For this project, we aim to leverage computer vision to estimate deer population dynamics from labeled trail camera images as part of the UW-Madison 2026 Machine Learning Marathon (MLM26) challenge “Snapshot Wisconsin: Oh Deer” [1]. Specifically, we will use data from the Snapshot Wisconsin: Oh Deer Kaggle dataset to train traditional and machine learning-based detectors that will estimate attributes about the deer in these images, such as their age and whether they have antlers. The dataset has about 4,880 labeled trail-camera images of deer, with bounding boxes and labels for age and antler status [2]. Our goal is to build a computer vision pipeline with two main steps:
-            </p>
+            <p>For this project, we aim to leverage computer vision to estimate deer population dynamics from labeled trail camera images as part of the UW-Madison 2026 Machine Learning Marathon (MLM26) challenge &ldquo;Snapshot Wisconsin: Oh Deer&rdquo; [1]. Specifically, we will use data from the Snapshot Wisconsin: Oh Deer Kaggle dataset to train traditional and machine learning-based detectors that will estimate attributes about the deer in these images, such as their age and whether they have antlers. The dataset has about 4,880 labeled trail-camera images of deer, with bounding boxes and labels for age and antler status [2]. Our goal is to build a computer vision pipeline with two main steps:</p>
             <ol>
                 <li>Detect and localize deer in the original image.</li>
                 <li>Use the detected deer region to classify the deer as adult/young and antlered/antlerless.</li>
             </ol>
-            <p>
-                Fulfilling these steps will satisfy the goals of the MLM26 challenge. We also want to look at whether the quality of the image affects the final classification result, as trail camera photos can be blurred or obscured by environmental features. For this, we will experiment with image filtering techniques to augment our dataset and explore ways in which simple and advanced image denoising techniques can increase the utility of our tools.
-            </p>
+            <p>Fulfilling these steps will satisfy the goals of the MLM26 challenge. We also want to look at whether the quality of the image affects the final classification result, as trail camera photos can be blurred or obscured by environmental features. For this, we will experiment with image filtering techniques to augment our dataset and explore ways in which simple and advanced image denoising techniques can increase the utility of our tools.</p>
 
             <h3>2. Motivation</h3>
-            <p>
-                Snapshot Wisconsin collects camera-trap imagery to support wildlife research and management. Automating the extraction of deer attributes could reduce manual review and support subsequent ecological analyses. However, distinguishing small antlers or identifying young deer can be difficult, especially in low-quality images. This project connects an application relevant to Wisconsin with CS 566 topics: image formation and sensing, spatial filtering, denoising, frequency-domain analysis, and edge detection. It also explores advanced topics in computer vision, like deep learning algorithms for image classification and object detection. Since a stated goal of the “Snapshot Wisconsin: Oh Deer” challenge is to create tools that are accurate, fast, and efficient, we will experiment with both classical and deep learning-based methods to find the approach that balances these objectives. 
-            </p>
+            <p>Snapshot Wisconsin collects camera-trap imagery to support wildlife research and management. Automating the extraction of deer attributes could reduce manual review and support subsequent ecological analyses. However, distinguishing small antlers or identifying young deer can be difficult, especially in low-quality images. This project connects an application relevant to Wisconsin with CS 566 topics: image formation and sensing, spatial filtering, denoising, frequency-domain analysis, and edge detection. It also explores advanced topics in computer vision, like deep learning algorithms for image classification and object detection. Since a stated goal of the &ldquo;Snapshot Wisconsin: Oh Deer&rdquo; challenge is to create tools that are accurate, fast, and efficient, we will experiment with both classical and deep learning-based methods to find the approach that balances these objectives.</p>
 
             <h3>3. Related Work and Current Approaches</h3>
-            <p>
-                There does not seem to be one established state-of-the-art method specifically for age and antler classification in deer, which is why this is a MLM26 challenge. For camera-trap images in general, a common approach is to first detect the animal and then perform a separate recognition or classification step. One widely used detector is MegaDetector, which was developed specifically for camera-trap images and is often used to locate animals, people, and vehicles before later analysis [3]. Recent wildlife-recognition work has also used pretrained foundation models and contrastive learning. For example, CATALOG uses visual and language representations to improve camera-trap recognition under domain shift [4]. BioCLIP is another recent foundation model designed for biological images and has shown strong results on fine-grained biological classification tasks [5]. Most of these methods focus on species recognition or broader wildlife classification. Our project is slightly different because we want to predict fine-grained attributes within the same species, specifically age and antler status. 
-            </p>
+            <p>There does not seem to be one established state-of-the-art method specifically for age and antler classification in deer, which is why this is a MLM26 challenge. For camera-trap images in general, a common approach is to first detect the animal and then perform a separate recognition or classification step. One widely used detector is MegaDetector, which was developed specifically for camera-trap images and is often used to locate animals, people, and vehicles before later analysis [3]. Recent wildlife-recognition work has also used pretrained foundation models and contrastive learning. For example, CATALOG uses visual and language representations to improve camera-trap recognition under domain shift [4]. BioCLIP is another recent foundation model designed for biological images and has shown strong results on fine-grained biological classification tasks [5]. Most of these methods focus on species recognition or broader wildlife classification. Our project is slightly different because we want to predict fine-grained attributes within the same species, specifically age and antler status.</p>
 
             <h3>4. Proposed Approach and Contribution</h3>
-            <p>
-                We plan to build our tools using existing computer vision methods rather than develop completely new architectures. We will begin by examining how classical computer vision techniques can help solve this problem. Specifically, we intend to apply the Canny edge detector [6] and SIFT [7] to extract features from the images that we can use in downstream classifiers for antler identification and age estimation. We will then explore how using deep learning approaches can help with these tasks. For deer localization, we plan to use MegaDetector or a different YOLO-based detector [3]. For age and antler estimation, we plan to fine-tune a pretrained image classification model, such as ViT [8], for these tasks. Lastly, we will explore using image deburring techniques from class as well as more advanced methods (such as diffusion-assisted deblurring [9]) to improve detection accuracy in our pipeline.
-            </p>
-            <p>
-                One key aspect of our pipeline we want to experiment with is the type of input. Specifically, we want to compare detection results on: (1) the full trail-camera image;  (2) a crop of the image made using the ground-truth bounding box; and (3) a crop of the image made using the automatically detected bounding box. This should let us measure whether localization helps age and antler classification, and how much detector errors affect the next stage. If we have enough time, we may also compare more than one classifier or try other simple augmentation methods.
-            </p>
+            <p>We plan to build our tools using existing computer vision methods rather than develop completely new architectures. We will begin by examining how classical computer vision techniques can help solve this problem. Specifically, we intend to apply the Canny edge detector [6] and SIFT [7] to extract features from the images that we can use in downstream classifiers for antler identification and age estimation. We will then explore how using deep learning approaches can help with these tasks. For deer localization, we plan to use MegaDetector or a different YOLO-based detector [3]. For age and antler estimation, we plan to fine-tune a pretrained image classification model, such as ViT [8], for these tasks. Lastly, we will explore using image deburring techniques from class as well as more advanced methods (such as diffusion-assisted deblurring [9]) to improve detection accuracy in our pipeline.</p>
+            <p>One key aspect of our pipeline we want to experiment with is the type of input. Specifically, we want to compare detection results on: (1) the full trail-camera image; (2) a crop of the image made using the ground-truth bounding box; and (3) a crop of the image made using the automatically detected bounding box. This should let us measure whether localization helps age and antler classification, and how much detector errors affect the next stage. If we have enough time, we may also compare more than one classifier or try other simple augmentation methods.</p>
 
             <h3>5. Hypothesis and Research Value</h3>
-            <p>
-                We are not proposing a completely new computer vision approach; rather, we are developing a new pipeline that will assist wildlife managers with automatically extracting deer population statistics from unlabeled data. Our goal is therefore not to claim that our pipeline will outperform all existing camera-trap systems, but that our pipeline is accurate, fast, efficient, and useful. We also aim to score highly in the MLM26 competition. 
-            </p>
-            <p>
-                Scientifically, we also want to study how much localization matters for fine-grained deer classification. Using the full image gives the classifier more information, but it also includes a lot of background that may not be useful. Cropping around the deer may make it easier for the classifier to focus on features such as body shape, head shape, or antlers. At the same time, automatically detected bounding boxes will not always be perfect. A poor bounding box might cut off part of the animal or include too much background. Because of this, we want to compare full images, ground-truth cropped images, and detected cropped images, and see how much these differences affect classification performance.
-            </p>
+            <p>We are not proposing a completely new computer vision approach; rather, we are developing a new pipeline that will assist wildlife managers with automatically extracting deer population statistics from unlabeled data. Our goal is therefore not to claim that our pipeline will outperform all existing camera-trap systems, but that our pipeline is accurate, fast, efficient, and useful. We also aim to score highly in the MLM26 competition.</p>
+            <p>Scientifically, we also want to study how much localization matters for fine-grained deer classification. Using the full image gives the classifier more information, but it also includes a lot of background that may not be useful. Cropping around the deer may make it easier for the classifier to focus on features such as body shape, head shape, or antlers. At the same time, automatically detected bounding boxes will not always be perfect. A poor bounding box might cut off part of the animal or include too much background. Because of this, we want to compare full images, ground-truth cropped images, and detected cropped images, and see how much these differences affect classification performance.</p>
 
             <h3>6. Evaluation</h3>
-            <p>
-                For deer localization, we plan to use standard metrics such as IoU, precision, recall, and mAP. For age and antler classification, we will report F1 score, precision, recall, and accuracy. F1 score is especially relevant because it is what the MLM26 challenge uses to evaluate the accuracy of submissions [2]. Our main comparison to test our hypothesis about how cropping an image detects classification performance will be:
-            </p>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Input to classifier</th>
-                        <th>Age F1</th>
-                        <th>Antler F1</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <th>Full image</th>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <th>Ground-truth cropped image</th>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <th>Detected cropped image</th>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                </tbody>
-            </table>
-            <p>
-                We also want to compare localization quality with classification performance. For example, we can group detections by IoU and check whether lower-quality bounding boxes lead to more classification errors. We will also look at performance on different types of images, such as daytime vs. nighttime images or images where the deer is small or partially occluded. Time permitting, we will explore techniques to improve image quality and compare how these methods improve our detection and classification accuracy.
-            </p>
-            <table>
-                <thead>
-                    <tr>
-                        <th colspan="2">Work Plan and Team Responsibilities</th>
-                    </tr>
-                    <tr>
-                        <th>Period</th>
-                        <th>Planned work and deliverables</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>By September 29</td>
-                        <td>
-                            <ul>
-                                <li>Complete the project proposal.</li>
-                                <li>Download the dataset, understand the labels and bounding boxes, and create train/validation/test splits.</li>
-                            </ul>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>By October 10</td>
-                        <td>
-                            <ul>
-                                <li>Train a baseline age/antler classifier using ground-truth annotations.</li>
-                            </ul>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>By October 20</td>
-                        <td>
-                            <ul>
-                                <li>Set up the deer detector and evaluate localization quality.</li>
-                            </ul>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>By October 31</td>
-                        <td>
-                            <ul>
-                                <li>Connect the detection and classification stages.</li>
-                            </ul>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>By November 10</td>
-                        <td>
-                            <ul>
-                                <li>Compare full images, ground-truth crops, and automatically detected crops.</li>
-                            </ul>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>By November 20</td>
-                        <td>
-                            <ul>
-                                <li>Analyze the effect of localization quality on classification.</li>
-                                <li>Do additional error analysis.</li>
-                            </ul>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>Final Stage</td>
-                        <td>
-                            <ul>
-                                <li>Prepare results, figures, the final report, and the presentation.</li>
-                                <li>Submit results to MLM26 competition. </li>
-                            </ul>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+            <p>For deer localization, we plan to use standard metrics such as IoU, precision, recall, and mAP. For age and antler classification, we will report F1 score, precision, recall, and accuracy. F1 score is especially relevant because it is what the MLM26 challenge uses to evaluate the accuracy of submissions [2]. Our main comparison to test our hypothesis about how cropping an image detects classification performance will be:</p>
+            <div>
+                <table>
+                    <thead><tr><th>Input to classifier</th><th>Age F1</th><th>Antler F1</th></tr></thead>
+                    <tbody>
+                        <tr><th>Full image</th><td></td><td></td></tr>
+                        <tr><th>Ground-truth cropped image</th><td></td><td></td></tr>
+                        <tr><th>Detected cropped image</th><td></td><td></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>We also want to compare localization quality with classification performance. For example, we can group detections by IoU and check whether lower-quality bounding boxes lead to more classification errors. We will also look at performance on different types of images, such as daytime vs. nighttime images or images where the deer is small or partially occluded. Time permitting, we will explore techniques to improve image quality and compare how these methods improve our detection and classification accuracy.</p>
 
-            <h3 id="experiments">Experiments and Results</h3>
-            <section id="classical-deer-detection" class="experiment" aria-labelledby="classical-title">
-                <h4 id="classical-title">Classical Deer Detection</h4>
+            <h3>Work Plan and Team Responsibilities</h3>
+            <div>
+                <table>
+                    <thead><tr><th>Period</th><th>Planned work and deliverables</th></tr></thead>
+                    <tbody>
+                        <tr><td>By September 29</td><td><ul><li>Complete the project proposal.</li><li>Download the dataset, understand the labels and bounding boxes, and create train/validation/test splits.</li></ul></td></tr>
+                        <tr><td>By October 10</td><td><ul><li>Train a baseline age/antler classifier using ground-truth annotations.</li></ul></td></tr>
+                        <tr><td>By October 20</td><td><ul><li>Set up the deer detector and evaluate localization quality.</li></ul></td></tr>
+                        <tr><td>By October 31</td><td><ul><li>Connect the detection and classification stages.</li></ul></td></tr>
+                        <tr><td>By November 10</td><td><ul><li>Compare full images, ground-truth crops, and automatically detected crops.</li></ul></td></tr>
+                        <tr><td>By November 20</td><td><ul><li>Analyze the effect of localization quality on classification</li><li>Do additional error analysis</li></ul></td></tr>
+                        <tr><td>Final Stage</td><td><ul><li>Prepare results, figures, the final report, and the presentation.</li><li>Submit results to MLM26 competition.</li></ul></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>References</h3>
+            <div class="refs">
+                <p>[1] &ldquo;Machine Learning Marathon,&rdquo; Machine Learning Marathon, 2026. [Online]. Available: https://ml-marathon.wisc.edu/. [Accessed: Sep. 29, 2026].</p>
+                <p>[2] &ldquo;Snapshot Wisconsin: Oh deer,&rdquo; Kaggle. [Online]. Available: https://www.kaggle.com/competitions/snapshot-wi-oh-deer/overview. [Accessed: Sep. 29, 2026].</p>
+                <p>[3] S. Beery, D. Morris, and S. Yang, &ldquo;Efficient pipeline for camera trap image review,&rdquo; arXiv preprint arXiv:1907.06772, 2019.</p>
+                <p>[4] J. D. Santamaria, C. Isaza, and J. H. Giraldo, &ldquo;CATALOG: A camera trap language-guided contrastive learning model,&rdquo; in Proc. IEEE/CVF Winter Conf. Appl. Comput. Vis. (WACV), 2025.</p>
+                <p>[5] S. Stevens, J. Wu, M. J. Thompson, et al., &ldquo;BioCLIP: A vision foundation model for the tree of life,&rdquo; in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR), 2024.</p>
+                <p>[6] J. Canny, &ldquo;A computational approach to edge detection,&rdquo; IEEE Trans. Pattern Anal. Mach. Intell., vol. PAMI-8, no. 6, pp. 679&ndash;698, Nov. 1986</p>
+                <p>[7] D. G. Lowe, &ldquo;Distinctive Image Features from Scale-Invariant Keypoints,&rdquo; International Journal of Computer Vision, vol. 60, pp. 91&ndash;110, 2004</p>
+                <p>[8] A. Dosovitskiy et al., &ldquo;An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale,&rdquo; ArXiv, vol. abs/2010.11929, 2020</p>
+                <p>[9] B. Xia et al., &ldquo;DiffIR: Efficient Diffusion Model for Image Restoration,&rdquo; in Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV), Oct. 2023, pp. 13095&ndash;13105.</p>
+            </div>
+        
+    </section>
+
+    <h2 id="midterm">Midterm Update</h2>
+    <section class="doc">
+
+            <p class="doc-meta"><strong>CS 566 &mdash; Midterm Report</strong><br>
+            <strong>Team members:</strong> Yutong Yang (yang844), Jonathan Gregory (jgregory8), Jacky Chen (lchen643), Jiatong Yan (jyan262@wisc.edu)<br>
+            <strong>Repository:</strong> https://github.com/Natsunominato/COMP-SCI-566_Project</p>
+
+            <h3>1. Summary of Current Progress</h3>
+            <p>Since our project proposal was approved by the instructor, we have made substantial progress towards our goal of using both classical computer vision approaches and deep machine learning models to assist with deer localization and age and antler classification. So far, we have achieved our planned objectives up to this point in the semester from the project proposal and are making steady progress towards developing an accurate and useful tool for estimating deer population dynamics. More details on these intermediate results are given in Section 3. Moving forward, we intend to improve the performance of our deep machine learning classification models and develop better preprocessing steps to make our techniques more efficient and accurate. We also intend to improve the usability of our methods by integrating them into existing detection pipelines.</p>
+
+            <h3>2. Timeline Revisions &amp; Project Goals</h3>
+            <p>Our project goals remain the same: we want to use classical and deep machine learning computer vision approaches to perform age and antler classification on images of deer. Our preliminary experiments are positive, allowing us to focus on making these approaches more efficient and accurate. Since this project is to support deer population monitoring for Wisconsin, we also aim to make our tools highly usable and integrable into existing detection systems, such as the Snapshot Wisconsin system itself.</p>
+            <div>
+                <table>
+                    <caption>Updated Work Plan</caption>
+                    <thead><tr><th>Period</th><th>Planned work and deliverables</th></tr></thead>
+                    <tbody>
+                        <tr><td>By October 31</td><td>Connect the detection and classification stages.</td></tr>
+                        <tr><td>By November 10</td><td>Compare full images, ground-truth crops, and automatically detected crops across classical and deep machine learning pipelines.</td></tr>
+                        <tr><td>By November 20</td><td>Analyze the effect of localization quality on classification, do additional error analysis, and integrate tools into existing deer monitoring systems.</td></tr>
+                        <tr><td>Final Stage</td><td>Prepare results, figures, the final report, and the presentation. Submit results to MLM26 competition and open-source our code.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>3. Preliminary Experiments &amp; Intermediate Results</h3>
+            <h4>Classical Deer Detection Baseline</h4>
+            <p>We implemented a classical deer-localization baseline using Haar rectangle features and a linear support vector machine (SVM), which are methods introduced in class. In this pipeline, images were converted to gray scale and scaled down such that the longest edge is no more than 480 pixels. Each candidate window was represented by 256 contrast-normalized Haar features computed using integral images. Features are standardized before linear SVM scoring. Detection uses multiscale sliding windows followed by non-maximum suppression.</p>
+            <h4>Dataset and Training</h4>
+            <p>The detection model training process employs the Snapshot Wisconsin: Oh Deer Kaggle dataset consisting of 4,880 images along with their provided reference boxes [1]. The preliminary division of the cameras into training and validation resulted in 3,697 training images and 1,183 validation images. The pilot study used 200 training images and 100 validation images.</p>
+            <p>The positive examples are the provided deer boxes, jittered deer boxes, and scan-aligned windows having Intersection over Union greater than or equal to 0.6. For each training image, we sampled 64 windows from the background with low overlap, generating 2,163 positive samples and 12,800 negative samples. Since annotation completeness is unknown, we assumed that sampling the background window is noisy labeling and omitted hard-negative mining.</p>
+            <h4>Preliminary Results</h4>
+            <p>The first pilot produced too many false positives. We therefore improved the background sampling, added scan-aligned positive examples, increased the number of features, and changed the SVM class weighting. The same 100 validation images were used to evaluate both configurations.</p>
+            <div>
+                <table>
+                    <caption>Deer-detection metrics on 100 validation images (IoU &ge; 0.5).</caption>
+                    <thead><tr><th>Metric</th><th>Initial pilot</th><th>Revised baseline</th></tr></thead>
+                    <tbody>
+                        <tr><th>Precision</th><td>0.0028</td><td>0.0741</td></tr>
+                        <tr><th>Recall</th><td>0.2800</td><td>0.1200</td></tr>
+                        <tr><th>F1</th><td>0.0055</td><td>0.0916</td></tr>
+                        <tr><th>AP at loU 0.5</th><td>0.0017</td><td>0.0296</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>At an SVM score threshold of zero, the revised baseline produced 12 true positives, 150 false positives, and 88 false negatives. A repeat local run averaged approximately 0.628 seconds per image. These results show fewer false positives.</p>
+            <figure class="figure">
+                <div class="grid-2">
+                    <img src="images/midterm/detection_matched.jpg" alt="Trail-camera photo with a green reference box and a red predicted box overlapping on a matched deer.">
+                    <img src="images/midterm/detection_missed.jpg" alt="Trail-camera photo with a green reference box around a deer that the detector missed.">
+                </div>
+                <figcaption>Example detections: matched deer (left) and missed deer (right). Green: reference boxes; red: predictions.</figcaption>
+            </figure>
+            <h4>Error Analysis and Limitations</h4>
+            <p>Each validation reference box included at least one candidate window with IoU &ge; 0.5, indicating that classification and ranking, not candidate coverage, are the biggest challenges of this experiment. Out of the 150 false positive windows, 96 have IoU less than 0.1 relative to the provided boxes, and 54 are partially overlapped but have not crossed the matching threshold.</p>
+            <p>Several limitations restrict these findings. This initial experiment used only 200 training and 100 validation images under one camera-group split, without repeated runs across different seeds or an independent final test set. Several training choices changed together, preventing attribution of the improvement to any single change. Furthermore, no deer-free image set was evaluated, so false-alarm performance on empty scenes remains unknown. The reported results therefore represent preliminary agreement with the data supplied from the dataset.</p>
+
+            <h4>Baseline Age and Antler Classification</h4>
+            <h4>Method</h4>
+            <p>We study binary age classification (Adult versus Young) and binary antler classification (Antlered or Anterless) for deer in wildlife camera-trap images. Our preliminary comparison asks whether using the deer region instead of the full photograph changes classification performance. We independently fine-tuned two ImageNet-pretrained ResNet18 classifiers: a full-image model and a ground-truth bounding-box crop (GT crop) model. For each, the original classification layer was replaced with a two-output linear layer, and the entire network was fine-tuned. ResNet18 provides a lightweight transfer-learning baseline rather than a newly proposed architecture.</p>
+            <h4>Dataset and Training</h4>
+            <p>Of 4,880 labeled images, one unreadable JPEG was excluded, leaving 4,879 examples (3,903 Adult and 976 Young, 1464 Antlered and 3416 Antlerless). We used a fixed, stratified image-level split (seed 42): 3,415 training, 732 validation, and 732 test images. The same split was used in both conditions. Full photographs were resized to 224 &times; 224 pixels; GT crops used the dataset-provided normalized deer boxes before the same resizing. Inputs were normalized with ImageNet statistics, with random horizontal flipping only during training.</p>
+            <p>Both models were optimized for five epochs using AdamW and class-weighted cross-entropy to address the approximately 80% Adult class prevalence. The checkpoint with the highest validation macro-F1 was selected for each model and evaluated on the test set. Macro-F1 averages the class-wise Adult and Young F1 scores equally.</p>
+            <h4>Preliminary Results</h4>
+            <p>On the shared 732-image test set, GT cropping improved age classification accuracy from 88.80% to 90.30%, while macro-F1 changed only slightly (0.8237 to 0.8282). Young precision increased from 0.7222 to 0.8641, but Young recall decreased from 0.7123 to 0.6096; Young F1 therefore remained nearly unchanged. This suggests a precision&ndash;recall trade-off rather than a gain in balanced classification.</p>
+            <div class="grid-2">
+                <div>
+                    <table>
+                        <caption>Age-classification metrics on the 732-image test set.</caption>
+                        <thead><tr><th>Metric</th><th>Full image</th><th>GT crop</th></tr></thead>
+                        <tbody>
+                            <tr><th>Accuracy</th><td>0.8880</td><td>0.9030</td></tr>
+                            <tr><th>Macro-F1</th><td>0.8237</td><td>0.8282</td></tr>
+                            <tr><th>Young F1</th><td>0.7172</td><td>0.7149</td></tr>
+                            <tr><th>Young precision</th><td>0.7222</td><td>0.8641</td></tr>
+                            <tr><th>Young recall</th><td>0.7123</td><td>0.6096</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <figure class="figure">
+                    <img src="images/midterm/age_confusion.png" alt="Age confusion matrices. Full image: 546 adult correct, 40 adult predicted young, 42 young predicted adult, 104 young correct. Ground-truth crop: 572, 14, 57, 89.">
+                    <figcaption>Confusion matrices (rows: true class; columns: predicted class).</figcaption>
+                </figure>
+            </div>
+            <p>As for antler classification, GT cropping improved the accuracy from 75.14% to 85.25% and macro F1 from 0.7365 to 0.8222. Similar to baseline age classification, antlered precision increased from 0.5562 to 0.7667 while antlered recall decreased from 0.8545 to 0.7318. Different from age classification, the precision gained is greater than the recall loss (+0.2105 vs. -0.1227), leading to an increase in Antlered F1 from 0.6738 to 0.7488.</p>
+            <div class="grid-2">
+                <div>
+                    <table>
+                        <caption>Antler-classification metrics on the 732-image test set.</caption>
+                        <thead><tr><th>Metric</th><th>Full image</th><th>GT crop</th></tr></thead>
+                        <tbody>
+                            <tr><th>Accuracy</th><td>0.7514</td><td>0.8525</td></tr>
+                            <tr><th>Macro-F1</th><td>0.7365</td><td>0.8222</td></tr>
+                            <tr><th>Antlered F1</th><td>0.6738</td><td>0.7488</td></tr>
+                            <tr><th>Antlered precision</th><td>0.5562</td><td>0.7667</td></tr>
+                            <tr><th>Antlered recall</th><td>0.8545</td><td>0.7318</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <figure class="figure">
+                    <img src="images/midterm/antler_confusion.png" alt="Antler confusion matrices for the full-image and ground-truth-crop models.">
+                    <figcaption>Confusion matrices (rows: true class; columns: predicted class).</figcaption>
+                </figure>
+            </div>
+            <h4>Error Analysis and Limitations</h4>
+            <p>Cropping reduced adults mislabeled Young from 40 to 14 and mislabeled antlered from 150 to 49, but increased missed young deer from 42 to 57 and missed antlered deer from 32 to 59. For age classification, an image-by-image comparison found 611 images correct under both conditions, 50 correct only with crops, 39 correct only with full frames, and 32 incorrect under both. The error galleries include small or partially visible deer, night-time infrared images, and ambiguous age cues.</p>
+            <p>The direction of this trade-off matters for subsequent population analysis: the full-image model identified 104 of 146 labeled young deer, whereas the GT-crop model identified 89. Conversely, the GT-crop model made only 14 Adult-to-Young errors compared with 40 for full images. Which input is preferable may therefore depend on whether false Young assignments or missed Young examples are more costly.</p>
+            <p>An exploratory deer-box-area breakdown showed slightly higher crop accuracy across small (&lt;10%), medium (10&ndash;30%), and large (&ge;30%) groups, but no uniform macro-F1 gain. Only one training run per condition and one image-level split were evaluated. Images from the same camera location may appear in both training and test sets, so generalization to unseen locations remains unknown. Moreover, GT crops assume accurate localization and do not represent detector errors. Because each model was trained separately, performance changes also reflect altered training inputs and cannot be attributed solely to removing background. These limitations restrict interpretation of the modest macro-F1 difference of 0.0045.</p>
+
+            <h4>Advanced Age and Antler Classification Using Deep Machine Learning</h4>
+            <p>To prepare the dataset for classification using advanced deep machine learning methods, we split the dataset into training, validation, and testing sets using a stratified 70-15-15 split. Some frames in the dataset are consecutive, so to avoid temporal data leaks, we ensured that all images from the same camera were put into the same splits. Once the dataset was split, we trained a YOLO11 model&mdash;a deep, pretrained convolutional neural network for fast classification and object detection [2]&mdash;for 50 epochs on the full, uncropped images for age and antler classification. Our YOLO11 age classification model achieved an accuracy of 86% and a macro-F1 score of 0.50; likewise, our antler classification model achieved an accuracy of 76% and a macro-F1 score of 0.45.</p>
+            <p>Despite using a more advanced architecture, these deep machine learning models did not outperform the baseline computer vision approaches using ResNet18. This indicates that there are more training techniques we can use to improve the performance of future models. We will explore different image preparation and model fine-tuning approaches in the next steps of this project.</p>
+
+            <h3>References</h3>
+            <div class="refs">
+                <p>[1] &ldquo;Snapshot Wisconsin: Oh deer,&rdquo; Kaggle. [Online]. Available: https://www.kaggle.com/competitions/snapshot-wi-oh-deer/overview. [Accessed: Sep. 29, 2026].</p>
+                <p>[2] G. Jocher and J. Qiu, Ultralytics YOLO11. 2024. [Online]. Available: https://github.com/ultralytics/ultralytics. [Accessed: Oct. 29, 2026].</p>
+            </div>
+        
+    </section>
+
+    <h2 id="final">Final Results</h2>
+
+    <h3>1. Problem</h3>
+    <p>Snapshot Wisconsin collects trail-camera photos across the state. Population measures such as the fawn-to-doe ratio require each deer to be labeled by age and antler status. We use the Snapshot Wisconsin: Oh Deer dataset from the UW&ndash;Madison Machine Learning Marathon (MLM26), which has 4,880 labeled deer photos. Each photo has a bounding box, an age label (adult or young) and an antler label (antlered or antlerless). About half of the photos are night infrared images, and many deer are small or partly hidden.</p>
+    <p>The task is to assign each deer one of three classes: adult antlered (buck), adult antlerless (doe, or a buck without antlers) and young antlerless (fawn). The competition metric is macro F1 over the three classes, which weights each class equally.</p>
+
+    <h3>2. Approach</h3>
+    <p>The pipeline has two stages. A detector finds the deer, and a classifier assigns the class from either the full frame or a crop around the deer. We compare classical and deep learning methods at both stages:</p>
+    <ul>
+        <li>Detection: Haar features with a linear SVM, and a fine-tuned YOLO11s detector.</li>
+        <li>Classifier input: the full frame, a crop from the provided box (GT crop), or a crop from the detected box.</li>
+        <li>Classification: dense SIFT and Canny edge features with a linear SVM; ResNet18; YOLO11-cls; DINOv2-B with a logistic regression probe; and fine-tuned DINOv2-B and EVA-02-B.</li>
+    </ul>
+    <p>All methods use one shared split grouped by camera: 3,360 training, 772 validation and 748 test photos, with no camera in more than one split. Settings are chosen on validation only, and all results below are on the 748 test photos, scored by the same evaluation code. The provided boxes come with the dataset and match MegaDetector output at confidence 0.95 or higher.</p>
+
+    <h3>3. Classification Results</h3>
+    <figure>
+        <img src="images/results/f1_full_vs_crop.png" alt="3-class macro F1 for four methods on full frames and GT crops.">
+        <figcaption>Figure 1. 3-class macro F1 on the 748 test photos, full frame vs GT crop. ResNet18 is the mean of 3 training seeds.</figcaption>
+    </figure>
+    <table>
+        <caption>Table 1. Test-set macro F1. "Detected crop" uses the YOLO11s box. &plusmn; is the standard deviation over 3 seeds. Age F1 and antler F1 are macro F1 on each binary task.</caption>
+        <thead>
+            <tr><th>Method</th><th>Input</th><th>3-class F1</th><th>Age F1</th><th>Antler F1</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>Dense SIFT + Canny, linear SVM</td><td>Full frame</td><td>0.441</td><td>0.619</td><td>0.545</td></tr>
+            <tr><td>Dense SIFT + Canny, linear SVM</td><td>GT crop</td><td>0.480</td><td>0.655</td><td>0.585</td></tr>
+            <tr><td>ResNet18 age + ResNet18 antler</td><td>Full frame</td><td>0.606 &plusmn; 0.009</td><td>0.742</td><td>0.692</td></tr>
+            <tr><td>ResNet18 age + ResNet18 antler</td><td>GT crop</td><td>0.729 &plusmn; 0.012</td><td>0.798</td><td>0.812</td></tr>
+            <tr><td>YOLO11n-cls age + antler</td><td>Full frame</td><td>0.630</td><td>0.765</td><td>0.701</td></tr>
+            <tr><td>YOLO11n-cls age + antler</td><td>GT crop</td><td>0.746</td><td>0.839</td><td>0.801</td></tr>
+            <tr><td>YOLO11-cls tuned, 3-seed ensembles</td><td>Detected crop</td><td>0.771</td><td>0.835</td><td>0.841</td></tr>
+            <tr><td>DINOv2-B frozen + logistic probe</td><td>Full frame</td><td>0.781</td><td>0.844</td><td>0.847</td></tr>
+            <tr><td>DINOv2-B frozen + logistic probe</td><td>GT crop</td><td>0.814</td><td>0.860</td><td>0.880</td></tr>
+            <tr><td>DINOv2-B frozen + logistic probe</td><td>Detected crop</td><td>0.813</td><td>0.865</td><td>0.873</td></tr>
+            <tr><td>DINOv2-B fine-tuned</td><td>GT crop</td><td>0.825 &plusmn; 0.009</td><td>0.855</td><td>0.896</td></tr>
+            <tr><td>EVA-02-B fine-tuned</td><td>GT crop</td><td>0.826 &plusmn; 0.008</td><td>0.859</td><td>0.896</td></tr>
+        </tbody>
+    </table>
+    <p>ResNet18 and YOLO11-cls use two separate models, one for age and one for antlers, whose predictions are combined into the 3-class label. DINOv2-B and EVA-02-B predict the three classes directly.</p>
+
+    <h3>4. Detection</h3>
+    <figure class="pair">
+        <img src="images/results/detector_comparison.png" alt="AP, precision and recall for the tuned Haar detector and YOLO11s.">
+        <img src="images/results/yolo_detections.jpg" alt="YOLO11s detections on 16 validation photos.">
+        <figcaption>Figure 2. Left: both detectors on the 748 test photos, scored with the same matching code at IoU 0.5. YOLO11s finds 745 of 748 deer. Right: YOLO11s detections on validation photos.</figcaption>
+    </figure>
+
+    <h4 id="classical-deer-detection">4.1 Classical Deer Detection (Yutong Yang)</h4>
+
 
                 <h5>Method</h5>
                 <p>We implemented a classical deer-localization baseline using 256 contrast-normalized Haar rectangle features and a linear support vector machine (SVM). Images are converted to grayscale. Integral images support efficient feature computation, training-only standardization precedes SVM scoring, and multiscale sliding windows followed by non-maximum suppression produce boxes in original-image coordinates. SVM margins are scores rather than probabilities.</p>
                 <p>Provided reference boxes, jittered boxes and scan-aligned windows with IoU &ge; 0.6 supply positive examples. Low-overlap background windows supply noisy negative labels. The original configuration downsizes images to a maximum side of 480 pixels and samples up to 64 negatives per training image. The team-selected configuration uses a maximum side of 640 pixels, up to 128 negatives per image and SVM C = 0.1. Both configurations retain 256 features and disable hard-negative mining because annotation completeness is unverified.</p>
 
-                <h5>Dataset and Training</h5>
-                <p>The final comparison uses the team's shared camera-grouped split: 3,360 training, 772 validation and 748 test images, with no camera appearing in more than one partition. The detector adapter excludes the truncated JPEG before preparing its manifests. Configuration selection uses validation AP@0.5 only. After selection, the final detector is retrained on training plus validation images and evaluated on the 748-image test set; the original-configuration rerun follows the same final-fit procedure. These shared-split results replace the earlier component-specific 275-image experiment in this section.</p>
-                <p>Evaluation uses the detector pipeline's one-to-one matching at IoU &ge; 0.5 and all-points interpolated AP. Precision, recall and F1 below use SVM score &ge; 0. The old development-selected threshold is not used here. Saved post-NMS proposals have score &ge; &minus;2 and at most 100 detections per image. Metrics measure agreement with dataset-provided reference boxes, which may omit deer.</p>
+                <h5>Dataset and training</h5>
+                <p>The final comparison uses the team's shared camera-grouped split. The detector adapter excludes the truncated JPEG before preparing its manifests. Configuration selection uses validation AP@0.5 only. After selection, the final detector is retrained on training plus validation images and evaluated on the 748-image test set; the original-configuration rerun follows the same final-fit procedure.</p>
+                <p>Evaluation uses the detector pipeline's one-to-one matching at IoU &ge; 0.5 and all-points interpolated AP. Precision, recall and F1 below use SVM score &ge; 0. Saved post-NMS proposals have score &ge; &minus;2 and at most 100 detections per image. Metrics measure agreement with dataset-provided reference boxes, which may omit deer.</p>
 
                 <h5>Results</h5>
-                <div class="table-scroll" role="region" aria-label="Detection results" tabindex="0">
+                <div>
                     <table>
                         <caption>Shared 748-image test set. Matching IoU &ge; 0.5; operating score &ge; 0.</caption>
-                        <thead><tr><th scope="col">Configuration</th><th scope="col">AP@0.5</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1</th></tr></thead>
+                        <thead><tr><th>Configuration</th><th>AP@0.5</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead>
                         <tbody>
-                            <tr><th scope="row">Original configuration</th><td>0.0308</td><td>0.1104</td><td>0.1230</td><td>0.1164</td></tr>
-                            <tr><th scope="row">Team-tuned configuration</th><td>0.0633</td><td>0.2683</td><td>0.0294</td><td>0.0530</td></tr>
+                            <tr><th>Original configuration</th><td>0.0308</td><td>0.1104</td><td>0.1230</td><td>0.1164</td></tr>
+                            <tr><th>Team-tuned configuration</th><td>0.0633</td><td>0.2683</td><td>0.0294</td><td>0.0530</td></tr>
                         </tbody>
                     </table>
                 </div>
                 <p>Team tuning increases AP from 0.0308 to 0.0633 and precision from 0.1104 to 0.2683. Recall falls from 0.1230 to 0.0294, and F1 falls from 0.1164 to 0.0530 at score zero. Better ranking therefore does not imply better F1 at this operating threshold. Several settings changed together, so the comparison does not isolate their individual effects.</p>
-
-                <div class="result-figures">
-                    <figure>
-                        <a href="images/classical-deer-detection/shared_detection_comparison.png"><img src="images/classical-deer-detection/shared_detection_comparison.png" alt="Shared-test detection metrics for original and team-tuned Haar configurations. Tuning increases AP and precision but decreases recall and F1." loading="lazy" width="1248" height="840"></a>
+                <div class="grid-2">
+                    <figure class="figure">
+                        <img src="images/classical-deer-detection/shared_detection_comparison.png" alt="Shared-test detection metrics for original and team-tuned Haar configurations. Tuning increases AP and precision but decreases recall and F1." width="1248" height="840">
                         <figcaption>Original and team-tuned configurations on the same 748 test images.</figcaption>
                     </figure>
-                    <figure>
-                        <a href="images/classical-deer-detection/shared_crop_comparison.png"><img src="images/classical-deer-detection/shared_crop_comparison.png" alt="The same DINOv2 classifier scores 0.8143 with provided-box crops, 0.5080 with original Haar crops and 0.5564 with tuned Haar crops." loading="lazy" width="1248" height="840"></a>
-                        <figcaption>Team downstream comparison: crop source changes competition macro-F1.</figcaption>
+                    <figure class="figure">
+                        <img src="images/classical-deer-detection/shared_crop_comparison.png" alt="The same DINOv2 classifier scores 0.8143 with provided-box crops, 0.5080 with original Haar crops and 0.5564 with tuned Haar crops." width="1248" height="840">
+                        <figcaption>Crop source changes the downstream classifier's macro F1.</figcaption>
                     </figure>
                 </div>
-                <p>A separate team CPU benchmark reports approximately 0.223 seconds per image for the tuned detector on an AMD Ryzen 7 9700X, using one CPU core per image and including image reading. This timing comes from the shared-protocol environment and replaces the earlier local 20-image timing; hardware and measurement scope affect comparisons.</p>
+                <p>The tuned detector takes about 0.223 seconds per image on one core of an AMD Ryzen 7 9700X, including image reading.</p>
 
-                <h5>Error Analysis and Limitations</h5>
+                <h5>Error analysis and limitations</h5>
                 <p>The original-configuration rerun matches 92 supplied boxes, produces 741 apparent false positives and misses 656 boxes among 748 test images. The tuned configuration improves precision, but its 2.94% recall at score zero shows that most reference deer remain undetected at that operating point. A different score threshold would trade precision for recall and would require validation-based selection.</p>
-                <p>Annotation completeness remains unverified: background training windows can contain unannotated deer, and some apparent false positives may be real deer outside the supplied boxes. The team also reports a separate hard-negative-mining experiment that overrides this check; it is excluded from the two-configuration comparison here. The old 275-image box-size and candidate-coverage analyses are not evidence about this shared test set and are not reused. The shared comparison is descriptive and does not establish reliable deployment performance.</p>
+                <p>Annotation completeness remains unverified: background training windows can contain unannotated deer, and some apparent false positives may be real deer outside the supplied boxes. A separate hard-negative-mining experiment that overrides this check is excluded from the comparison here.</p>
+                <p class="note">Code: <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/tree/main/baselines/deer_detection">detector implementation</a>, <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/main/tools/tune_haar.py">validation tuning script</a>. Data: <a href="results/classical-deer-detection/shared_detection_metrics.csv">shared detection metrics</a>, <a href="results/classical-deer-detection/shared_crop_metrics.csv">crop comparison</a>, <a href="results/classical-deer-detection/haar_shared_kaggle_final_metrics.json">original-configuration metrics</a>, <a href="results/classical-deer-detection/haar_final_test.csv">tuned metrics</a>.</p>
+            
 
-                <h5>Implementation and Integration Status</h5>
-                <p>The detector implementation is our classical localization contribution; the team subsequently reran, tuned and connected it to downstream classifiers on the shared split. In the team's DINOv2 probe experiment, competition macro-F1 is 0.8143 with provided-box crops, 0.5080 with original Haar crops and 0.5564 with tuned Haar crops. Mean IoU for the Haar crop sources is 0.1936 and 0.2419, respectively. These are classification scores, not detection AP. The crop pipeline selects the highest-score box and falls back to the full frame when no box is available, so classification coverage must not be interpreted as detector recall.</p>
-                <p>See the <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/tree/main/baselines/deer_detection">detector implementation and standalone run instructions</a>, the team's <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/main/tools/tune_haar.py">validation tuning and retraining script</a>, and <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/main/RESULTS.md">shared-protocol results and limitations</a>. The standalone component documentation also retains its original experiment for provenance; the shared test is the comparison reported here.</p>
-                <p>Download this section's data: <a href="results/classical-deer-detection/shared_detection_metrics.csv">shared detection metrics</a>, <a href="results/classical-deer-detection/shared_crop_metrics.csv">shared crop comparison</a>, <a href="results/classical-deer-detection/haar_shared_kaggle_final_metrics.json">original-configuration test metrics</a>, and <a href="results/classical-deer-detection/haar_final_test.csv">team-tuned test metrics</a>. Team sources: <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/main/results/detected_crops.csv">crop results</a> and <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/main/results/speed.csv">runtime benchmark</a>.</p>
-            </section>
-        </main>
-        <footer>
-            <h3>References</h3>
-            <p>[1] “Machine Learning Marathon,” Machine Learning Marathon, 2026. [Online]. Available: https://ml-marathon.wisc.edu/. [Accessed: Sep. 29, 2026].</p>
-            <p>[2] “Snapshot Wisconsin: Oh deer,” Kaggle. [Online]. Available: https://www.kaggle.com/competitions/snapshot-wi-oh-deer/overview. [Accessed: Sep. 29, 2026].</p>
-            <p>[3] S. Beery, D. Morris, and S. Yang, “Efficient pipeline for camera trap image review,” arXiv preprint arXiv:1907.06772, 2019.</p>
-            <p>[4] J. D. Santamaria, C. Isaza, and J. H. Giraldo, “CATALOG: A camera trap language-guided contrastive learning model,” in Proc. IEEE/CVF Winter Conf. Appl. Comput. Vis. (WACV), 2025.</p>
-            <p>[5] S. Stevens, J. Wu, M. J. Thompson, et al., “BioCLIP: A vision foundation model for the tree of life,” in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR), 2024.</p>
-            <p>[6] J. Canny, “A computational approach to edge detection,” IEEE Trans. Pattern Anal. Mach. Intell., vol. PAMI-8, no. 6, pp. 679–698, Nov. 1986</p>
-            <p>[7] D. G. Lowe, “Distinctive Image Features from Scale-Invariant Keypoints,” International Journal of Computer Vision, vol. 60, pp. 91–110, 2004</p>
-            <p>[8] A. Dosovitskiy et al., “An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale,” ArXiv, vol. abs/2010.11929, 2020</p>
-            <p>[9] B. Xia et al., “DiffIR: Efficient Diffusion Model for Image Restoration,” in Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV), Oct. 2023, pp. 13095–13105.</p>
-        </footer>
-    </body>
+    <h3>5. Classification Baselines</h3>
+    <h4>5.1 Dense SIFT + Canny Edges + Linear SVM</h4>
+    <figure>
+        <img src="images/results/classical_pipeline.png" alt="Grayscale crop, dense SIFT grid, visual words, Canny edges and SVM scores for a test photo of a buck.">
+        <figcaption>Figure 3. The classical pipeline on a test photo of a buck. The SVM's highest score is buck, which is correct.</figcaption>
+    </figure>
+    <p>RootSIFT descriptors on a dense grid (961 patches per 256&times;256 grayscale image) are assigned to 256 visual words learned with k-means. Word counts over the whole image and each quarter give 1,280 features. Canny edges, with thresholds set from the median brightness, are summarized on a 4&times;4 grid as a 9-bin edge-direction histogram plus edge density per cell, giving 160 features. A linear SVM is trained on all 1,440 features, with C and class weighting chosen on validation.</p>
+    <table>
+        <caption>Table 2. 3-class macro F1 on GT crops by feature set.</caption>
+        <thead><tr><th>Features</th><th>Dimensions</th><th>F1</th></tr></thead>
+        <tbody>
+            <tr><td>Canny only</td><td>160</td><td>0.439</td></tr>
+            <tr><td>SIFT only</td><td>1,280</td><td>0.474</td></tr>
+            <tr><td>SIFT + Canny</td><td>1,440</td><td>0.480</td></tr>
+        </tbody>
+    </table>
+
+    <h4>5.2 ResNet18 Antler Classifier (Jacky Chen)</h4>
+    <p>An ImageNet-pretrained ResNet18 with a single-logit head is fine-tuned for 5 epochs at 224&times;224 to predict antlered vs antlerless, with the decision threshold chosen on validation. Over 3 seeds, cropping raises antlered-class F1 from 0.586 to 0.725. Precision rises from 0.523 to 0.776 and recall from 0.676 to 0.684.</p>
+    <figure>
+        <img src="images/results/resnet18_antler.png" alt="Antlered-class F1, precision, recall and accuracy for ResNet18, full frame vs GT crop.">
+        <figcaption>Figure 4. ResNet18 antlered-class metrics, mean of 3 seeds. Error bars show the standard deviation.</figcaption>
+    </figure>
+
+    <h4>5.3 ResNet18 Age Classifier (Jiatong Yan)</h4>
+    <p>A pretrained ResNet18 is trained to predict adult vs young, with the checkpoint chosen by validation macro F1. Cropping raises age macro F1 from 0.742 to 0.798 and accuracy from 0.841 to 0.876. Combined with the antler model, the two ResNet18s reach 3-class macro F1 of 0.606 on full frames and 0.729 on GT crops.</p>
+    <figure>
+        <img src="images/results/resnet18_age.png" alt="Age macro F1, macro precision, macro recall and accuracy for ResNet18, full frame vs GT crop.">
+        <figcaption>Figure 5. ResNet18 age metrics, mean of 3 seeds. Error bars show the standard deviation.</figcaption>
+    </figure>
+
+    <h3>6. Bounding-Box Sensitivity</h3>
+    <figure>
+        <img src="images/results/box_robustness.png" alt="ResNet18 age macro F1 for provided, padded boxes; DINOv2 probe F1 for provided, YOLO11s and Haar boxes.">
+        <figcaption>Figure 6. Left: ResNet18 age macro F1 with the provided box and padded boxes. Right: the DINOv2-B probe with crops from different box sources.</figcaption>
+    </figure>
+    <p>Padding, shrinking or shifting the provided box by 10 to 20% changes age macro F1 by at most about 0.01. With 20% padding, young recall drops from 0.627 to 0.575. YOLO11s boxes (mean IoU 0.96) give the same F1 as the provided boxes. Haar boxes (mean IoU 0.24) lower it from 0.814 to 0.556.</p>
+    <figure>
+        <img src="images/results/resnet18_bbox.png" alt="Age macro F1 and young recall for 8 box conditions.">
+        <figcaption>Figure 7. Age macro F1 and young recall for all 8 box conditions, mean of 3 seeds.</figcaption>
+    </figure>
+
+    <h3>7. Speed</h3>
+    <figure>
+        <img src="images/results/speed.png" alt="Inference time per image on GPU and CPU for six classifiers.">
+        <figcaption>Figure 8. Classifier forward pass on a preprocessed crop, fp16 on an RTX 4060 Ti (batch 1) and on 8 CPU threads (Ryzen 7 9700X). SIFT + Canny was timed on a single CPU core including image reading.</figcaption>
+    </figure>
+    <table>
+        <caption>Table 3. Full pipelines timed per photo from the JPEG on disk, including detection, cropping and classification.</caption>
+        <thead><tr><th>Pipeline</th><th>3-class F1</th><th>GPU ms/photo</th><th>CPU ms/photo</th></tr></thead>
+        <tbody>
+            <tr><td>YOLO11s detector, DINOv2-B probe</td><td>0.813</td><td>37.7</td><td>587.6</td></tr>
+            <tr><td>YOLO11s detector, YOLO11-cls ensembles</td><td>0.771</td><td>33.0</td><td>73.8</td></tr>
+        </tbody>
+    </table>
+
+    <h3>8. Conclusions</h3>
+    <ul>
+        <li>Every classifier scored higher on GT crops than on full frames, by 0.033 (DINOv2 probe) to 0.123 (ResNet18).</li>
+        <li>The best deep classifier scored 0.346 macro F1 higher than the classical classifier, and YOLO11s scored 0.935 AP higher than the Haar detector.</li>
+        <li>Crops from YOLO11s boxes gave the same F1 as crops from the provided boxes (0.813 and 0.814).</li>
+        <li>Fawn recall is 0.67 for the best model, the lowest of the three classes.</li>
+        <li>For the DINOv2 probe, F1 is 0.738 on night photos and 0.863 on day photos, and 0.769 for small deer and 0.912 for large deer.</li>
+        <li>Full fine-tuning added 0.011 F1 over the frozen DINOv2 probe. EVA-02 scored the same as DINOv2 and ran slower.</li>
+    </ul>
+
+    <h3>9. Next Steps</h3>
+    <ul>
+        <li>Improve fawn recall and accuracy on night infrared photos.</li>
+        <li>Measure how classification errors change population estimates such as the fawn-to-doe ratio.</li>
+        <li>Test the image denoising and deblurring methods from the proposal.</li>
+    </ul>
+
+    <h3>10. Team Contributions</h3>
+    <table>
+        <thead><tr><th>Member</th><th>Contribution</th></tr></thead>
+        <tbody>
+            <tr><td>Yutong Yang</td><td>Haar feature and linear SVM deer detector.</td></tr>
+            <tr><td>Jiatong Yan</td><td>ResNet18 age classifier and bounding-box perturbation study.</td></tr>
+            <tr><td>Jacky Chen</td><td>ResNet18 antler classifier, project proposal and webpage.</td></tr>
+            <tr><td>Jonathan Gregory</td><td>YOLO11s detector; YOLO11-cls, DINOv2 and EVA-02 classifiers; SIFT + Canny baseline; shared split, evaluation and speed benchmark.</td></tr>
+        </tbody>
+    </table>
+</main>
+</body>
 </html>
