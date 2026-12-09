@@ -107,7 +107,8 @@ python deep_learning/vit_compare.py submit --spec dinov2_b448+eva02_b448
 | DINOv2-B/448, fine-tuned (3 seeds) | - | 0.825 ± 0.009 | - |
 | EVA-02-B/448, fine-tuned (3 seeds) | - | 0.826 ± 0.008 | - |
 
-The YOLO11s detector reaches AP@0.5 0.989 on test. The fully automatic pipeline (YOLO11s
+The YOLO11s detector reaches AP@0.5 0.998 on test, scored with the Haar pipeline's metric code
+so the two detectors are comparable (Ultralytics' own mAP50 is 0.989). The fully automatic pipeline (YOLO11s
 detector, then the DINOv2 probe) takes about 38 ms per photo on GPU, counting everything from
 reading the JPEG to the prediction. The full comparison, including the classical and team
 baselines, precision and recall, speed and error breakdowns, is in [../RESULTS.md](../RESULTS.md).

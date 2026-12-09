@@ -36,19 +36,21 @@ in both training and test. The score is the competition metric, macro F1 over th
 | Method | Full frame | GT crop | Detected crop |
 |---|---|---|---|
 | Dense SIFT + Canny features, linear SVM (classical) | 0.441 | 0.480 | 0.499 (YOLO), 0.390 (tuned Haar) |
+| ResNet18 age + antler models, team baselines (CNN, 3 seeds) | 0.606 ± 0.009 | 0.729 ± 0.012 | - |
 | YOLO11n-cls, one age and one antler model (CNN) | 0.630 | 0.746 | - |
 | YOLO11-cls, tuned 3-seed ensembles (CNN) | - | 0.775 | 0.771 (YOLO) |
 | DINOv2-B/448, frozen with a logistic head (ViT) | 0.781 | 0.814 | 0.813 (YOLO), 0.556 (tuned Haar) |
 | DINOv2-B/448, fine-tuned (ViT, 3 seeds) | - | 0.825 ± 0.009 | - |
 | EVA-02-B/448, fine-tuned (ViT, 3 seeds) | - | 0.826 ± 0.008 | - |
 
-The team's single-task ResNet18 baselines show the same pattern on the shared split. GT crops beat
-full frames for age (macro F1 0.798 vs 0.742) and for antlers (0.812 vs 0.692).
+The team's ResNet18 baselines are two single-task models (age and antlers). Their predictions are
+paired to give the 3-class score above. On each task, GT crops beat full frames: age macro F1
+0.798 vs 0.742, antler macro F1 0.812 vs 0.692.
 
-| Deer detector (test, IoU ≥ 0.5) | AP@0.5 | Precision | Recall |
+| Deer detector (test, IoU ≥ 0.5, both scored with the Haar pipeline's metric code) | AP@0.5 | Precision | Recall |
 |---|---|---|---|
 | Haar features + linear SVM (classical, tuned) | 0.063 | 0.268 | 0.029 |
-| YOLO11s, single class (deep) | 0.989 | 0.992 | 0.996 |
+| YOLO11s, single class (deep) | 0.998 | 0.982 | 0.996 |
 
 | Automatic pipeline, starting from the original JPEG | Kaggle F1 | GPU ms/photo | CPU ms/photo |
 |---|---|---|---|
@@ -100,8 +102,9 @@ Hyper-parameters, epochs and probe regularization are chosen on val, and test is
 
 Detected crops are made the same way from the detector's highest-confidence box.
 
-Classifiers are scored with the competition macro F1, and we also report accuracy, precision,
-recall and F1 for each task. Detectors are scored with AP@0.5, precision, recall and IoU.
+Every classifier, including the team baselines, is scored by the same code from its per-image
+test predictions (`tools/analysis_breakdown.py metrics`): the competition macro F1, macro F1 for
+each task, and accuracy, precision and recall. Both detectors are scored by the Haar pipeline's metric code: AP@0.5, precision, recall and IoU.
 
 Each classmate's baseline was run on the shared split, and also rerun in its original protocol to
 check the reported numbers (RESULTS.md, section 7). For example, the antler baseline reproduced
@@ -131,6 +134,8 @@ tools/                  scripts that span components
   run_age_bbox_shared.py      reruns the age bounding-box study (shared split and original)
   analysis_breakdown.py       error breakdown (day/night, deer size) and precision/recall tables
   benchmark_speed.py          speed, size and memory of every model and of the full pipelines
+  yolo_detector_shared_metrics.py  scores the YOLO detector with the Haar pipeline's metric code
+  resnet18_pair_predictions.py     pairs the age and antler ResNet18s into 3-class predictions
   build_results.py            collects output/ into results/*.csv and RESULTS.md
 splits/                 shared camera-grouped split
 results/                summary CSVs behind RESULTS.md
@@ -176,10 +181,13 @@ python deep_learning/detected_crops.py report
 # 6. Classmates' baselines on the shared split
 python tools/run_antler_shared.py
 python tools/run_age_bbox_shared.py
+python tools/resnet18_pair_predictions.py
 
 # 7. Error analysis, metrics, speed, and the results summary
-python tools/analysis_breakdown.py export-vit && python tools/analysis_breakdown.py report
+python tools/analysis_breakdown.py export-vit && python tools/analysis_breakdown.py export-vit --images full
+python tools/analysis_breakdown.py report
 python tools/analysis_breakdown.py metrics
+python tools/yolo_detector_shared_metrics.py
 python tools/benchmark_speed.py              # run on an idle machine
 python tools/build_results.py
 ```

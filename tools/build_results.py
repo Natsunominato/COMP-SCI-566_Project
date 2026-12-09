@@ -94,10 +94,8 @@ FM_LABELS = {  # full_metrics.csv group -> row label
     "classical_sift+canny_crop": "SIFT+Canny SVM, GT crop",
     "classical_sift+canny_det-yolo": "SIFT+Canny SVM, YOLO-detected crop",
     "classical_sift+canny_det-haar_tuned": "SIFT+Canny SVM, Haar (tuned)-detected crop",
-    "resnet18_age_full": "ResNet18 age (J. Yan), full frame",
-    "resnet18_age_crop": "ResNet18 age (J. Yan), GT crop",
-    "resnet18_antler_full": "ResNet18 antler (J. Chen), full frame",
-    "resnet18_antler_crop": "ResNet18 antler (J. Chen), GT crop",
+    "resnet18_pair_full": "ResNet18 age + antler pair, full frame",
+    "resnet18_pair_crop": "ResNet18 age + antler pair, GT crop",
     "yolo_cls_n224_full": "YOLO11n-cls, full frame (letterboxed)",
     "yolo_cls_n224_crop": "YOLO11n-cls, GT crop",
     "yolo_cls_pair_s0_det-gt": "YOLO11-cls tuned, single pair, GT crop",
@@ -153,7 +151,7 @@ def speed_table(det, yd, hf) -> pd.DataFrame:
         "YOLO11-cls ensembles (3x m-224 age + 3x s-320 antler)": f"{det.loc[('gt', 'yolo_cls_ensemble')].comp_f1:.3f}",
         "YOLO11-cls single pair (1x age + 1x antler)": f"{f1.loc['yolo_cls_pair_s0_det-gt', 'comp_macro_f1']:.3f}"
         if "yolo_cls_pair_s0_det-gt" in f1.index else "-",
-        "ResNet18 pair (age + antler)": "- (single-task models)",
+        "ResNet18 pair (age + antler)": fm(f1.loc["resnet18_pair_crop"].to_dict(), "comp_macro_f1"),
         "DINOv2-B/448 frozen + logistic probe": f"{f1.loc['vit_probe_dinov2_b448', 'comp_macro_f1']:.3f}",
         "DINOv2-B/448 fine-tuned": pm(ft[ft.backbone == "dinov2_b448"].test_comp_f1),
         "EVA-02-B/448 fine-tuned": pm(ft[ft.backbone == "eva02_b448"].test_comp_f1),
@@ -192,7 +190,7 @@ def main() -> None:
     for f in ["compare.csv", "sweep_crop.csv", "final_ensemble.csv", "vit_probe.csv",
               "vit_probe3.csv", "vit_finetune.csv", "classical.csv",
               "detected_crops.csv", "breakdown.csv", "yolo_detector_test.json",
-              "full_metrics.csv", "speed.csv"]:
+              "full_metrics.csv", "speed.csv", "yolo_detector_ohdeer_metrics.json"]:
         shutil.copy(E / f, R / f)
     shutil.copy(O / "team" / "age_bbox_summary.csv", R / "age_bbox_perturbation_shared.csv")
     import subprocess
@@ -217,68 +215,64 @@ def main() -> None:
     cls = pd.read_csv(E / "classical.csv").set_index(["variant", "features"])
     det = pd.read_csv(E / "detected_crops.csv").set_index(["detector", "classifier"])
 
-    # ---- Table 1: proposal's input comparison x method family
-    rows = []
-
-    def add(method, family, inp, f1, age, antler, note=""):
-        rows.append({"Method": method, "Family": family, "Input": inp,
-                     "Kaggle F1": f1, "Age bal. acc": age,
-                     "Antler bal. acc": antler, "Notes": note})
-
-    for v, name in (("full", "Full frame"), ("crop", "GT crop")):
-        c = cls.loc[(v, "sift+canny")]
-        add("Dense SIFT BoVW + Canny edge hist. + linear SVM", "Classical", name,
-            f"{c.test_comp_f1:.3f}", f"{c.test_age_bal_acc:.3f}",
-            f"{c.test_antler_bal_acc:.3f}")
-    for det_name, label, fam in (
-            ("haar_tuned", "Haar (tuned)-detected crop", "Classical (detector + classifier)"),
-            ("yolo", "YOLO-detected crop", "Deep detector + classical classifier")):
-        d = det.loc[(det_name, "classical_sift+canny")]
-        add("Dense SIFT BoVW + Canny edge hist. + linear SVM", fam, label,
-            f"{d.comp_f1:.3f}", f"{d.age_bal_acc:.3f}", f"{d.antler_bal_acc:.3f}",
-            f"mean IoU {d.mean_iou:.2f}")
-    for det_name, label in (("haar", "Haar-detected crop"),
-                            ("haar_tuned", "Haar (tuned)-detected crop"),
-                            ("haar_hardneg_override", "Haar (hard-neg, override)-detected crop")):
-        d = det.loc[(det_name, "vit_probe_dinov2_b448")]
-        add("DINOv2-B/448 frozen + logistic (3-class)", "Classical detector + deep classifier",
-            label, f"{d.comp_f1:.3f}", f"{d.age_bal_acc:.3f}", f"{d.antler_bal_acc:.3f}",
-            f"mean IoU {d.mean_iou:.2f}")
-    for variant, name in (("raw", "Full frame (center-cropped by Ultralytics)"),
-                          ("full", "Full frame (letterboxed)"), ("crop", "GT crop")):
-        s = score_preds(f"yolo_cls_n224_{variant}")
-        add("YOLO11n-cls, separate age/antler models", "Deep (CNN)", name,
-            f"{s['f1']:.3f}", f"{s['age']:.3f}", f"{s['antler']:.3f}", "seed 0, 50 ep, 224 px")
-    for det_name, label in (("gt", "GT crop"), ("yolo", "YOLO-detected crop")):
-        d = det.loc[(det_name, "yolo_cls_ensemble")]
-        add("YOLO11-cls tuned 3-seed ensembles", "Deep (CNN)", label, f"{d.comp_f1:.3f}",
-            f"{d.age_bal_acc:.3f}", f"{d.antler_bal_acc:.3f}",
-            "age m224 / antler s320, AdamW, 100 ep")
-    for v, name in (("full", "Full frame"), ("crop", "GT crop")):
-        add("ResNet18 fine-tune (age only; J. Yan)", "Deep (CNN)", name, "-",
-            resnet_age(v)[0], "-", f"age macro-F1 {resnet_age(v)[1]}; 3 seeds")
-    for v, name in (("full", "Full frame"), ("gt_crop", "GT crop")):
-        b, f = resnet_antler(v)
-        add("ResNet18 fine-tune (antler only; J. Chen)", "Deep (CNN)", name, "-", "-",
-            b, f"antler macro-F1 {f}; 3 seeds")
-    p_full, p_crop = probe.loc["dinov2_b448@full"], probe.loc["dinov2_b448"]
-    for p, name in ((p_full, "Full frame (letterboxed)"), (p_crop, "GT crop")):
-        add("DINOv2-B/448 frozen + logistic (3-class)", "Deep (ViT)", name,
-            f"{p.test_comp_f1:.3f}", f"{p.test_age_bal_acc:.3f}",
-            f"{p.test_antler_bal_acc:.3f}", "no fine-tuning")
-    d = det.loc[("yolo", "vit_probe_dinov2_b448")]
-    add("DINOv2-B/448 frozen + logistic (3-class)", "Deep (ViT)", "YOLO-detected crop",
-        f"{d.comp_f1:.3f}", f"{d.age_bal_acc:.3f}", f"{d.antler_bal_acc:.3f}",
-        f"mean IoU {d.mean_iou:.2f}; fully automatic")
-    for b, name in (("dinov2_b448", "DINOv2-B/448"), ("eva02_b448", "EVA-02-B/448")):
-        g = ft[ft.backbone == b]
-        add(f"{name} full fine-tune (3-class)", "Deep (ViT)", "GT crop",
-            pm(g.test_comp_f1), pm(g.test_age_bal_acc), pm(g.test_antler_bal_acc),
-            "3 seeds, 12 ep")
-    t1 = pd.DataFrame(rows)
+    # ---- Table 1: proposal's input comparison x method family. Every row is
+    # scored from its per-image test predictions by tools/analysis_breakdown.py
+    # (full_metrics.csv), so all methods share one metric implementation.
+    fmx = pd.read_csv(E / "full_metrics.csv").set_index("group")
+    iou = lambda d, c: f"mean IoU {det.loc[(d, c)].mean_iou:.2f}"
+    sift, vit = "Dense SIFT BoVW + Canny edge hist. + linear SVM", "DINOv2-B/448 frozen + logistic (3-class)"
+    t1_rows = [
+        ("classical_sift+canny_full", sift, "Classical", "Full frame", ""),
+        ("classical_sift+canny_crop", sift, "Classical", "GT crop", ""),
+        ("classical_sift+canny_det-haar_tuned", sift, "Classical (detector + classifier)",
+         "Haar (tuned)-detected crop", iou("haar_tuned", "classical_sift+canny")),
+        ("classical_sift+canny_det-yolo", sift, "Deep detector + classical classifier",
+         "YOLO-detected crop", iou("yolo", "classical_sift+canny")),
+        ("vit_probe_dinov2_b448_det-haar", vit, "Classical detector + deep classifier",
+         "Haar-detected crop", iou("haar", "vit_probe_dinov2_b448")),
+        ("vit_probe_dinov2_b448_det-haar_tuned", vit, "Classical detector + deep classifier",
+         "Haar (tuned)-detected crop", iou("haar_tuned", "vit_probe_dinov2_b448")),
+        ("vit_probe_dinov2_b448_det-haar_hardneg_override", vit,
+         "Classical detector + deep classifier", "Haar (hard-neg, override)-detected crop",
+         iou("haar_hardneg_override", "vit_probe_dinov2_b448")),
+        ("resnet18_pair_full", "ResNet18 age (J. Yan) + ResNet18 antler (J. Chen)",
+         "Deep (CNN)", "Full frame", "two single-task models; 3 seeds"),
+        ("resnet18_pair_crop", "ResNet18 age (J. Yan) + ResNet18 antler (J. Chen)",
+         "Deep (CNN)", "GT crop", "two single-task models; 3 seeds"),
+        ("yolo_cls_n224_raw", "YOLO11n-cls, separate age/antler models", "Deep (CNN)",
+         "Full frame (center-cropped by Ultralytics)", "seed 0, 50 ep, 224 px"),
+        ("yolo_cls_n224_full", "YOLO11n-cls, separate age/antler models", "Deep (CNN)",
+         "Full frame (letterboxed)", "seed 0, 50 ep, 224 px"),
+        ("yolo_cls_n224_crop", "YOLO11n-cls, separate age/antler models", "Deep (CNN)",
+         "GT crop", "seed 0, 50 ep, 224 px"),
+        ("yolo_cls_ensemble_det-gt", "YOLO11-cls tuned 3-seed ensembles", "Deep (CNN)",
+         "GT crop", "age m224 / antler s320, AdamW, 100 ep"),
+        ("yolo_cls_ensemble_det-yolo", "YOLO11-cls tuned 3-seed ensembles", "Deep (CNN)",
+         "YOLO-detected crop", "age m224 / antler s320, AdamW, 100 ep"),
+        ("vit_probe_dinov2_b448_full", vit, "Deep (ViT)", "Full frame (letterboxed)",
+         "no fine-tuning"),
+        ("vit_probe_dinov2_b448", vit, "Deep (ViT)", "GT crop", "no fine-tuning"),
+        ("vit_probe_dinov2_b448_det-yolo", vit, "Deep (ViT)", "YOLO-detected crop",
+         iou("yolo", "vit_probe_dinov2_b448") + "; no provided boxes"),
+        ("vit_ft_dinov2_b448", "DINOv2-B/448 full fine-tune (3-class)", "Deep (ViT)",
+         "GT crop", "3 seeds, 12 ep"),
+        ("vit_ft_eva02_b448", "EVA-02-B/448 full fine-tune (3-class)", "Deep (ViT)",
+         "GT crop", "3 seeds, 12 ep"),
+    ]
+    t1 = pd.DataFrame([{
+        "Method": m, "Family": fam, "Input": inp,
+        "Kaggle F1": fm(fmx.loc[g].to_dict(), "comp_macro_f1"),
+        "Age macro F1": fm(fmx.loc[g].to_dict(), "age_macro_f1"),
+        "Antler macro F1": fm(fmx.loc[g].to_dict(), "antler_macro_f1"),
+        "Notes": note} for g, m, fam, inp, note in t1_rows])
+    p_crop = probe.loc["dinov2_b448"]
 
     # ---- Table 2: detectors
-    yd = json.loads((E / "yolo_detector_test.json").read_text())
+    # YOLO detector scored with the Haar pipeline's own metric code
+    # (tools/yolo_detector_shared_metrics.py), so all rows are computed the same way
+    ydm = json.loads((E / "yolo_detector_ohdeer_metrics.json").read_text())["conf_0.25"]
+    yd = {"map50": ydm["ap_at_iou"], "precision": ydm["precision"], "recall": ydm["recall"]}
+    yu = json.loads((E / "yolo_detector_test.json").read_text())  # Ultralytics' own numbers
     haar_base = json.loads((O / "team/detection/shared_final/metrics.json").read_text())
     hf = pd.read_csv(O / "team/detection/tune/final_test.csv").iloc[-1]
     hn = pd.read_csv(O / "team/detection/tune/hardneg_override/final_test_hn1.csv").iloc[0]
@@ -337,9 +331,9 @@ YOUNG_ANTLERLESS. Macro is the unweighted mean over the three classes.
 
 {md(comp_t)}
 
-Per task. Age and antler predictions are taken from the 3-class prediction,
-except for the ResNet18 baselines, which are single-task models. The minority
-classes, young and antlered, are the positive class.
+Per task. Age and antler predictions are taken from the 3-class prediction
+(for the ResNet18 rows, from the age and antler models of the pair). The
+minority classes, young and antlered, are the positive class.
 
 {md(task_t)}
 
@@ -349,6 +343,12 @@ every method are in [results/full_metrics.csv](results/full_metrics.csv).
 ## 3. Deer detectors (test split, IoU 0.5)
 
 {md(t2)}
+
+All rows are scored with the Haar pipeline's own metric code
+(`ohdeer.pipeline.detection_metrics`): one-to-one matching at IoU 0.5 and
+all-points interpolated AP. Precision and recall are at the Haar SVM's score
+threshold of 0 and at YOLO confidence 0.25. Ultralytics' own evaluation of the
+YOLO detector gives mAP50 {yu['map50']:.3f}, precision {yu['precision']:.3f} and recall {yu['recall']:.3f}.
 
 The hard-negative row comes from a separate script that turns off the detection
 pipeline's check on annotation completeness

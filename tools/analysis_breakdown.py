@@ -12,8 +12,8 @@ Every output/predictions/<method>__test.csv (filename,pred with pred in the
 The metrics step reports, for the same prediction files, the full set of
 classification metrics promised in the proposal (accuracy, precision, recall,
 F1) for the 3-class label and for each binary task derived from it; runs that
-differ only by seed (..._s<N>) are averaged (mean, sd). The team's ResNet18
-baselines (single-task, shared split) are added from their saved outputs.
+differ only by seed (..._s<N>) are averaged (mean, sd). The ResNet18 baselines
+enter as age + antler pairs (tools/resnet18_pair_predictions.py).
 
 Usage:
   python tools/analysis_breakdown.py export-vit     # ViT probe test predictions
@@ -82,18 +82,23 @@ def attributes(out_dir: Path, split: str = "test") -> pd.DataFrame:
     return att
 
 
-def export_vit(out_dir: Path, spec: str = "dinov2_b448") -> None:
-    """Test predictions of the frozen-ViT 3-class probe (fit on train only)."""
+def export_vit(out_dir: Path, spec: str = "dinov2_b448", images: str = "crop") -> None:
+    """Test predictions of the frozen-ViT 3-class probe (fit on train only),
+    on GT crops or (images="full") letterboxed full frames."""
+    import vit_compare
     from vit_compare import SPLITS, comp_labels as cl, make_probe, split_table, \
         stacked_features
 
-    row = pd.read_csv(out_dir / "experiments" / "vit_probe3.csv").query("spec == @spec").iloc[0]
+    vit_compare.IMAGE_VARIANT = images
+    key = spec if images == "crop" else f"{spec}@{images}"
+    row = pd.read_csv(out_dir / "experiments" / "vit_probe3.csv").query("spec == @key").iloc[0]
     cw = None if row.class_weight == "none" else row.class_weight
     X = stacked_features(spec, out_dir, 32, 4, SPLITS)
     tr = split_table(out_dir, "train")
     clf = make_probe(float(row.C), cw).fit(X["train"], cl(tr))
     te = split_table(out_dir, "test")
-    path = out_dir / "predictions" / f"vit_probe_{spec}__test.csv"
+    suffix = "" if images == "crop" else f"_{images}"
+    path = out_dir / "predictions" / f"vit_probe_{spec}{suffix}__test.csv"
     path.parent.mkdir(exist_ok=True)
     pd.DataFrame({"filename": te.filename, "pred": clf.predict(X["test"])}).to_csv(
         path, index=False)
@@ -155,32 +160,6 @@ def comp_metrics_full(t, p) -> dict:
     return row
 
 
-def resnet_rows(root: Path) -> list:
-    """ResNet18 baselines on the shared split (one task each, 3 seeds)."""
-    import json
-
-    rows = []
-    for mode in ("full", "crop"):  # age: confusion matrix [[AA, AY], [YA, YY]]
-        for f in sorted(root.glob(f"output/team/age_shared_s*/results_resnet18_{mode}.json")):
-            cm = json.loads(f.read_text())["confusion_matrix_true_adult_young"]
-            t = ["ADULT"] * (cm[0][0] + cm[0][1]) + ["YOUNG"] * (cm[1][0] + cm[1][1])
-            p = (["ADULT"] * cm[0][0] + ["YOUNG"] * cm[0][1]
-                 + ["ADULT"] * cm[1][0] + ["YOUNG"] * cm[1][1])
-            rows.append({"method": f"resnet18_age_{mode}_{f.parent.name[-3:]}",
-                         **task_metrics(t, p, "age")})
-    for mode, tag in (("full", "full"), ("gt_crop", "crop")):
-        for d in sorted(root.glob("output/team/antler_shared_s*")):
-            f = d / f"resnet18_{mode}_antler"
-            if not (f / "results.json").exists():
-                continue
-            thr = json.loads((f / "results.json").read_text())["threshold"]
-            pr = pd.read_csv(f / "test_preds.csv")
-            lab = lambda v: np.where(v, "ANTLERED", "ANTLERLESS")
-            rows.append({"method": f"resnet18_antler_{tag}_{d.name[-3:]}",
-                         **task_metrics(lab(pr.label > 0.5), lab(pr.prob > thr), "antler")})
-    return rows
-
-
 def full_metrics(out_dir: Path) -> pd.DataFrame:
     import re
 
@@ -193,13 +172,12 @@ def full_metrics(out_dir: Path) -> pd.DataFrame:
         rows.append({"method": f.name.split("__")[0],
                      **comp_metrics_full([truth[x] for x in pred.filename],
                                          list(pred.pred))})
-    rows += resnet_rows(out_dir.parent)
     df = pd.DataFrame(rows)
     df["group"] = [re.sub(r"_s\d+$", "", m) for m in df.method]
     num = df.columns.drop(["method", "group"])
     g = df.groupby("group", sort=False)
-    out = g[num].mean().round(4)
-    sd = g[num].std().round(4).add_suffix("_sd")
+    out = g[num].mean().round(6)
+    sd = g[num].std().round(6).add_suffix("_sd")
     out = out.join(sd).assign(n_seeds=g.size())
     out = out[[c for c in out.columns if not (c.endswith("_sd") and out[c].isna().all())]]
     path = out_dir / "experiments" / "full_metrics.csv"
@@ -218,9 +196,11 @@ def main() -> None:
     p.add_argument("step", choices=["export-vit", "report", "metrics"])
     p.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     p.add_argument("--spec", default="dinov2_b448")
+    p.add_argument("--images", choices=["crop", "full"], default="crop",
+                   help="export-vit: GT crops or full frames")
     args = p.parse_args()
     if args.step == "export-vit":
-        export_vit(args.out_dir, args.spec)
+        export_vit(args.out_dir, args.spec, args.images)
     elif args.step == "metrics":
         full_metrics(args.out_dir)
     else:

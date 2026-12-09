@@ -1,22 +1,20 @@
-Method,Family,Input,Kaggle F1,Age bal. acc,Antler bal. acc,Notes
-Dense SIFT BoVW + Canny edge hist. + linear SVM,Classical,Full frame,0.441,0.661,0.556,
-Dense SIFT BoVW + Canny edge hist. + linear SVM,Classical,GT crop,0.480,0.666,0.578,
-Dense SIFT BoVW + Canny edge hist. + linear SVM,Classical (detector + classifier),Haar (tuned)-detected crop,0.390,0.646,0.516,mean IoU 0.24
-Dense SIFT BoVW + Canny edge hist. + linear SVM,Deep detector + classical classifier,YOLO-detected crop,0.499,0.662,0.600,mean IoU 0.96
-DINOv2-B/448 frozen + logistic (3-class),Classical detector + deep classifier,Haar-detected crop,0.508,0.624,0.636,mean IoU 0.19
-DINOv2-B/448 frozen + logistic (3-class),Classical detector + deep classifier,Haar (tuned)-detected crop,0.556,0.647,0.678,mean IoU 0.24
-DINOv2-B/448 frozen + logistic (3-class),Classical detector + deep classifier,"Haar (hard-neg, override)-detected crop",0.575,0.677,0.668,mean IoU 0.26
-"YOLO11n-cls, separate age/antler models",Deep (CNN),Full frame (center-cropped by Ultralytics),0.615,0.726,0.678,"seed 0, 50 ep, 224 px"
-"YOLO11n-cls, separate age/antler models",Deep (CNN),Full frame (letterboxed),0.630,0.744,0.687,"seed 0, 50 ep, 224 px"
-"YOLO11n-cls, separate age/antler models",Deep (CNN),GT crop,0.746,0.798,0.793,"seed 0, 50 ep, 224 px"
-YOLO11-cls tuned 3-seed ensembles,Deep (CNN),GT crop,0.775,0.796,0.831,"age m224 / antler s320, AdamW, 100 ep"
-YOLO11-cls tuned 3-seed ensembles,Deep (CNN),YOLO-detected crop,0.771,0.797,0.826,"age m224 / antler s320, AdamW, 100 ep"
-ResNet18 fine-tune (age only; J. Yan),Deep (CNN),Full frame,-,0.732 ± 0.013,-,age macro-F1 0.742 ± 0.012; 3 seeds
-ResNet18 fine-tune (age only; J. Yan),Deep (CNN),GT crop,-,0.783 ± 0.010,-,age macro-F1 0.798 ± 0.009; 3 seeds
-ResNet18 fine-tune (antler only; J. Chen),Deep (CNN),Full frame,-,-,0.713 ± 0.009,antler macro-F1 0.692 ± 0.023; 3 seeds
-ResNet18 fine-tune (antler only; J. Chen),Deep (CNN),GT crop,-,-,0.802 ± 0.010,antler macro-F1 0.812 ± 0.019; 3 seeds
-DINOv2-B/448 frozen + logistic (3-class),Deep (ViT),Full frame (letterboxed),0.781,0.807,0.823,no fine-tuning
-DINOv2-B/448 frozen + logistic (3-class),Deep (ViT),GT crop,0.814,0.826,0.862,no fine-tuning
-DINOv2-B/448 frozen + logistic (3-class),Deep (ViT),YOLO-detected crop,0.813,0.830,0.855,mean IoU 0.96; fully automatic
-DINOv2-B/448 full fine-tune (3-class),Deep (ViT),GT crop,0.825 ± 0.009,0.827 ± 0.007,0.881 ± 0.009,"3 seeds, 12 ep"
-EVA-02-B/448 full fine-tune (3-class),Deep (ViT),GT crop,0.826 ± 0.008,0.820 ± 0.018,0.877 ± 0.001,"3 seeds, 12 ep"
+Method,Family,Input,Kaggle F1,Age macro F1,Antler macro F1,Notes
+Dense SIFT BoVW + Canny edge hist. + linear SVM,Classical,Full frame,0.441,0.619,0.545,
+Dense SIFT BoVW + Canny edge hist. + linear SVM,Classical,GT crop,0.480,0.655,0.585,
+Dense SIFT BoVW + Canny edge hist. + linear SVM,Classical (detector + classifier),Haar (tuned)-detected crop,0.390,0.593,0.507,mean IoU 0.24
+Dense SIFT BoVW + Canny edge hist. + linear SVM,Deep detector + classical classifier,YOLO-detected crop,0.499,0.663,0.602,mean IoU 0.96
+DINOv2-B/448 frozen + logistic (3-class),Classical detector + deep classifier,Haar-detected crop,0.508,0.643,0.633,mean IoU 0.19
+DINOv2-B/448 frozen + logistic (3-class),Classical detector + deep classifier,Haar (tuned)-detected crop,0.556,0.672,0.674,mean IoU 0.24
+DINOv2-B/448 frozen + logistic (3-class),Classical detector + deep classifier,"Haar (hard-neg, override)-detected crop",0.575,0.706,0.671,mean IoU 0.26
+ResNet18 age (J. Yan) + ResNet18 antler (J. Chen),Deep (CNN),Full frame,0.606 ± 0.009,0.742 ± 0.012,0.692 ± 0.023,two single-task models; 3 seeds
+ResNet18 age (J. Yan) + ResNet18 antler (J. Chen),Deep (CNN),GT crop,0.729 ± 0.012,0.798 ± 0.009,0.812 ± 0.019,two single-task models; 3 seeds
+"YOLO11n-cls, separate age/antler models",Deep (CNN),Full frame (center-cropped by Ultralytics),0.615,0.760,0.693,"seed 0, 50 ep, 224 px"
+"YOLO11n-cls, separate age/antler models",Deep (CNN),Full frame (letterboxed),0.630,0.765,0.701,"seed 0, 50 ep, 224 px"
+"YOLO11n-cls, separate age/antler models",Deep (CNN),GT crop,0.746,0.839,0.801,"seed 0, 50 ep, 224 px"
+YOLO11-cls tuned 3-seed ensembles,Deep (CNN),GT crop,0.775,0.833,0.848,"age m224 / antler s320, AdamW, 100 ep"
+YOLO11-cls tuned 3-seed ensembles,Deep (CNN),YOLO-detected crop,0.771,0.835,0.841,"age m224 / antler s320, AdamW, 100 ep"
+DINOv2-B/448 frozen + logistic (3-class),Deep (ViT),Full frame (letterboxed),0.781,0.844,0.847,no fine-tuning
+DINOv2-B/448 frozen + logistic (3-class),Deep (ViT),GT crop,0.814,0.860,0.880,no fine-tuning
+DINOv2-B/448 frozen + logistic (3-class),Deep (ViT),YOLO-detected crop,0.813,0.865,0.873,mean IoU 0.96; no provided boxes
+DINOv2-B/448 full fine-tune (3-class),Deep (ViT),GT crop,0.825 ± 0.009,0.855 ± 0.008,0.896 ± 0.003,"3 seeds, 12 ep"
+EVA-02-B/448 full fine-tune (3-class),Deep (ViT),GT crop,0.826 ± 0.008,0.859 ± 0.013,0.896 ± 0.002,"3 seeds, 12 ep"
