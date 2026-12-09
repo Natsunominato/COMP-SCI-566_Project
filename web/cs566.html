@@ -203,6 +203,131 @@
                 <p>See the <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/tree/main/baselines/deer_detection">detector implementation and standalone run instructions</a>, the team's <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/main/tools/tune_haar.py">validation tuning and retraining script</a>, and <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/main/RESULTS.md">shared-protocol results and limitations</a>. The standalone component documentation also retains its original experiment for provenance; the shared test is the comparison reported here.</p>
                 <p>Download this section's data: <a href="results/classical-deer-detection/shared_detection_metrics.csv">shared detection metrics</a>, <a href="results/classical-deer-detection/shared_crop_metrics.csv">shared crop comparison</a>, <a href="results/classical-deer-detection/haar_shared_kaggle_final_metrics.json">original-configuration test metrics</a>, and <a href="results/classical-deer-detection/haar_final_test.csv">team-tuned test metrics</a>. Team sources: <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/main/results/detected_crops.csv">crop results</a> and <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/main/results/speed.csv">runtime benchmark</a>.</p>
             </section>
+        <section id="age-classification" class="experiment" aria-labelledby="age-classification-title">
+                <h4 id="age-classification-title">Age Classification: Full Frames vs. Deer Crops</h4>
+
+                <h5>Method and Experimental Setup</h5>
+                <p>We studied whether focusing on the deer rather than the entire camera-trap scene helps predict age (adult or young). We separately fine-tuned two ImageNet-pretrained ResNet18 binary classifiers: one receives the full image, and the other receives the deer region cropped from its provided bounding box. The comparison uses the same labels and a shared camera-grouped data partition of 3,360 training, 772 validation and 748 test images. No camera location appears in more than one partition, reducing the risk that near-duplicate frames or site-specific backgrounds leak across splits. We selected checkpoints on the validation data and report test results averaged over three training seeds.</p>
+
+                <h5>Results</h5>
+                <p>We report <strong>age macro-F1</strong>, the unweighted average of adult and young F1 scores, along with measures for the minority young class. These are <strong>two-class age metrics</strong>, not the competition's three-class Kaggle macro-F1.</p>
+                <div class="table-scroll" role="region" aria-label="Age ResNet18 comparison" tabindex="0">
+                    <table>
+                        <caption>ResNet18 age classification on 748 held-out images (mean &plusmn; standard deviation across three seeds).</caption>
+                        <thead>
+                            <tr><th scope="col">Metric</th><th scope="col">Full frame</th><th scope="col">Provided-box crop</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><th scope="row">Age macro-F1</th><td>0.742 &plusmn; 0.012</td><td><strong>0.798 &plusmn; 0.009</strong></td></tr>
+                            <tr><th scope="row">Age accuracy</th><td>0.841 &plusmn; 0.006</td><td>0.876 &plusmn; 0.009</td></tr>
+                            <tr><th scope="row">Young precision</th><td>0.623 &plusmn; 0.014</td><td>0.729 &plusmn; 0.050</td></tr>
+                            <tr><th scope="row">Young recall</th><td>0.548 &plusmn; 0.025</td><td>0.627 &plusmn; 0.031</td></tr>
+                            <tr><th scope="row">Young F1</th><td>0.583 &plusmn; 0.020</td><td>0.673 &plusmn; 0.013</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="result-figures">
+                    <figure>
+                        <svg viewBox="0 0 580 225" role="img" aria-labelledby="age-fig-title age-fig-desc" style="display:block;width:100%;height:auto;max-width:580px" xmlns="http://www.w3.org/2000/svg">
+                            <title id="age-fig-title">Age macro-F1 comparison</title>
+                            <desc id="age-fig-desc">Full frame 0.742 plus or minus 0.012; provided-box crop 0.798 plus or minus 0.009. Both averaged across three seeds.</desc>
+                            <rect x="0" y="0" width="580" height="225" fill="#fafafa" rx="5"/>
+                            <text x="20" y="30" font-size="16" font-family="Arial, sans-serif" font-weight="bold">Age macro-F1</text>
+                            <text x="20" y="49" font-size="12" font-family="Arial, sans-serif" fill="#555">748 camera-held-out test images; three seeds</text>
+                            <text x="20" y="91" font-size="13" font-family="Arial, sans-serif">Full frame</text>
+                            <text x="20" y="148" font-size="13" font-family="Arial, sans-serif">Deer crop</text>
+                            <rect x="150" y="72" width="297" height="28" fill="#7a96ac"/>
+                            <rect x="150" y="129" width="319" height="28" fill="#286b8b"/>
+                            <text x="458" y="91" font-size="14" font-family="Arial, sans-serif" font-weight="bold">0.742</text>
+                            <text x="481" y="148" font-size="14" font-family="Arial, sans-serif" font-weight="bold">0.798</text>
+                            <line x1="150" y1="169" x2="470" y2="169" stroke="#777" stroke-width="1"/>
+                            <text x="150" y="186" font-size="11" font-family="Arial, sans-serif" fill="#666">0.0</text>
+                            <text x="317" y="186" font-size="11" font-family="Arial, sans-serif" fill="#666" text-anchor="middle">0.4</text>
+                            <text x="470" y="186" font-size="11" font-family="Arial, sans-serif" fill="#666" text-anchor="end">0.8</text>
+                            <text x="290" y="211" font-size="13" font-family="Arial, sans-serif" fill="#286b8b" text-anchor="middle">+0.056 macro-F1 with cropping</text>
+                        </svg>
+                        <figcaption>Cropping improves the average two-class age macro-F1 by 0.056 (5.6 percentage points) on unseen camera locations. Exact seed variability is shown in the table above.</figcaption>
+                    </figure>
+                </div>
+
+                <h5>Discussion and Limitations</h5>
+                <p>Compared with the full frame, cropping improves age macro-F1 from 0.742 to 0.798 and young F1 from 0.583 to 0.673. Young precision and recall both increase. This supports the idea that centering the deer can help the model learn age-relevant features and generalize across camera locations, although the comparison cannot isolate removing the background from simultaneously enlarging the animal within the input image. Performance is still imperfect: mean young recall is 0.627 even with crops, so missed fawns remain an important limitation when estimating fawn-to-doe ratios. The results describe a controlled comparison using provided boxes; they are not, by themselves, an evaluation of an automatic detector.</p>
+                <p><strong>Implementation:</strong> <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/tree/main/baselines/age_classification">ResNet18 age-classification code and setup</a>. <strong>Shared-protocol results:</strong> <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/main/RESULTS.md">RESULTS.md</a>.</p>
+            </section>
+
+            <section id="bounding-box-robustness" class="experiment" aria-labelledby="bbox-robustness-title">
+                <h4 id="bbox-robustness-title">Bounding-box Robustness: Small Errors vs. Poor Localization</h4>
+
+                <h5>Method: Simulated Localization Errors</h5>
+                <p>To test whether age classification requires perfectly aligned crops, we held the trained ResNet18 age classifier fixed and perturbed the provided deer boxes at inference time. We expanded boxes by 10% or 20% on each side, shrank them by 10%, or shifted them horizontally or vertically by 10% of the original box dimensions. The same 748 camera-held-out test images were evaluated using three shared-split model checkpoints. No additional model training was performed for the perturbed conditions.</p>
+
+                <h5>Results: ResNet18 Age Classification</h5>
+                <div class="table-scroll" role="region" aria-label="Age classification under simulated bounding-box errors" tabindex="0">
+                    <table>
+                        <caption>Two-class age macro-F1 and young recall, mean &plusmn; standard deviation over three seeds. IoU measures overlap with the provided box.</caption>
+                        <thead>
+                            <tr><th scope="col">Box condition</th><th scope="col">Mean IoU</th><th scope="col">Age macro-F1</th><th scope="col">Young recall</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><th scope="row">Provided box (reference)</th><td>1.00</td><td>0.798 &plusmn; 0.009</td><td>0.627 &plusmn; 0.031</td></tr>
+                            <tr><th scope="row">Pad 10%</th><td>0.75</td><td>0.800 &plusmn; 0.009</td><td>0.605 &plusmn; 0.024</td></tr>
+                            <tr><th scope="row">Pad 20%</th><td>0.59</td><td>0.792 &plusmn; 0.005</td><td>0.575 &plusmn; 0.027</td></tr>
+                            <tr><th scope="row">Shrink 10%</th><td>0.81</td><td>0.797 &plusmn; 0.016</td><td>0.603 &plusmn; 0.023</td></tr>
+                            <tr><th scope="row">Shift left 10%</th><td>0.83</td><td>0.793 &plusmn; 0.009</td><td>0.616 &plusmn; 0.017</td></tr>
+                            <tr><th scope="row">Shift right 10%</th><td>0.83</td><td>0.808 &plusmn; 0.005</td><td>0.616 &plusmn; 0.033</td></tr>
+                            <tr><th scope="row">Shift up 10%</th><td>0.82</td><td>0.807 &plusmn; 0.003</td><td>0.625 &plusmn; 0.024</td></tr>
+                            <tr><th scope="row">Shift down 10%</th><td>0.86</td><td>0.788 &plusmn; 0.025</td><td>0.601 &plusmn; 0.021</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Across these controlled perturbations, age macro-F1 stays close to the reference value: for example, adding 20% padding changes it from 0.798 to 0.792. Differences of roughly 0.01 or less are comparable to variability across training seeds, so we do not treat the small increases or decreases as reliable gains. Young recall is more sensitive to padding, falling from 0.627 to 0.575 at 20% padding.</p>
+
+                <h5>Real Detected Crops in the Complete Pipeline</h5>
+                <p>We also compared crop sources using the <strong>same frozen DINOv2-B/448 feature extractor with a trained logistic-regression classifier</strong> for all three deer categories. These results use the <strong>three-class Kaggle macro-F1</strong>, which is a different metric from the two-class ResNet18 results above. The detected-box settings use a detector output rather than the provided reference box.</p>
+                <div class="table-scroll" role="region" aria-label="DINOv2 results using provided and predicted deer boxes" tabindex="0">
+                    <table>
+                        <caption>DINOv2 frozen probe on the same 748 test images; competition three-class macro-F1.</caption>
+                        <thead>
+                            <tr><th scope="col">Crop source</th><th scope="col">Mean box IoU</th><th scope="col">Three-class macro-F1</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><th scope="row">Provided box</th><td>1.00 (reference)</td><td>0.814</td></tr>
+                            <tr><th scope="row">YOLO11s-detected box</th><td>0.96</td><td>0.813</td></tr>
+                            <tr><th scope="row">Tuned Haar + SVM box</th><td>0.24</td><td>0.556</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="result-figures">
+                    <figure>
+                        <svg viewBox="0 0 580 268" role="img" aria-labelledby="bbox-fig-title bbox-fig-desc" style="display:block;width:100%;height:auto;max-width:580px" xmlns="http://www.w3.org/2000/svg">
+                            <title id="bbox-fig-title">Three-class macro-F1 by crop source</title>
+                            <desc id="bbox-fig-desc">DINOv2 classifier obtains 0.814 with provided boxes, 0.813 with YOLO11s-detected boxes and 0.556 with tuned Haar detections.</desc>
+                            <rect x="0" y="0" width="580" height="268" fill="#fafafa" rx="5"/>
+                            <text x="20" y="30" font-size="16" font-family="Arial, sans-serif" font-weight="bold">DINOv2: three-class Kaggle macro-F1</text>
+                            <text x="20" y="50" font-size="12" font-family="Arial, sans-serif" fill="#555">Same classifier; only the crop source changes</text>
+                            <text x="20" y="94" font-size="13" font-family="Arial, sans-serif">Provided box</text>
+                            <text x="20" y="147" font-size="13" font-family="Arial, sans-serif">YOLO11s</text>
+                            <text x="20" y="200" font-size="13" font-family="Arial, sans-serif">Tuned Haar</text>
+                            <rect x="150" y="74" width="326" height="28" fill="#7a96ac"/>
+                            <rect x="150" y="127" width="325" height="28" fill="#286b8b"/>
+                            <rect x="150" y="180" width="222" height="28" fill="#b98671"/>
+                            <text x="486" y="94" font-size="14" font-family="Arial, sans-serif" font-weight="bold">0.814</text>
+                            <text x="486" y="147" font-size="14" font-family="Arial, sans-serif" font-weight="bold">0.813</text>
+                            <text x="382" y="200" font-size="14" font-family="Arial, sans-serif" font-weight="bold">0.556</text>
+                            <line x1="150" y1="225" x2="510" y2="225" stroke="#777" stroke-width="1"/>
+                            <text x="150" y="242" font-size="11" font-family="Arial, sans-serif" fill="#666">0.0</text>
+                            <text x="330" y="242" font-size="11" font-family="Arial, sans-serif" fill="#666" text-anchor="middle">0.45</text>
+                            <text x="510" y="242" font-size="11" font-family="Arial, sans-serif" fill="#666" text-anchor="end">0.9</text>
+                        </svg>
+                        <figcaption>Accurate YOLO11s crops retain nearly the same three-class performance as provided boxes, while the much less accurate Haar detections reduce F1 substantially.</figcaption>
+                    </figure>
+                </div>
+
+                <h5>Discussion and Limitations</h5>
+                <p>Together, these experiments separate two kinds of localization error. Modest changes to a correct box leave age macro-F1 nearly unchanged, although young recall can fall. In contrast, a detector that poorly localizes the deer can substantially damage downstream three-class classification. YOLO11s-produced crops perform nearly identically to provided-box crops, supporting an end-to-end detector-to-classifier pipeline that does not need a supplied box at inference time. The perturbation study is a controlled simulation; it does not reproduce missed detections, false detections or every type of error made by a real detector. The DINOv2 pipeline comparison provides a complementary real-detector test rather than a direct ResNet18-to-DINOv2 comparison.</p>
+                <p><strong>Implementation:</strong> <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/main/baselines/age_classification/run_bbox_perturbation.py">box-perturbation experiment</a>, <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/main/tools/run_age_bbox_shared.py">shared-split reproducibility script</a>, and <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/main/deep_learning/detected_crops.py">detected-crop pipeline</a>. <strong>Full results:</strong> <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/main/RESULTS.md">RESULTS.md, sections 1 and 6</a>.</p>
+            </section>
+
         </main>
         <footer>
             <h3>References</h3>
