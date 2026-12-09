@@ -9,9 +9,9 @@
     <body>
         <main>
             <h1 class="title">Deer Population Dynamic Estimation with Computer Vision</h1>
-            <h2 class="title">CS 566 — Project Proposal</h2>
+            <h2 class="title">CS 566 — Final Project</h2>
             <p class="title"><strong>Team members: </strong>Yutong Yang (yang844), Jonathan Gregory (jgregory8), Jacky Chen (lchen643), Jiatong Yan (jyan262@wisc.edu)</p>
-            <p class="title"><strong>Repository: </strong>https://github.com/Natsunominato/COMP-SCI-566_Project</p>
+            <p class="title"><strong>Repository: </strong><a href="https://github.com/Natsunominato/COMP-SCI-566_Project">https://github.com/Natsunominato/COMP-SCI-566_Project</a></p>
 
             <h3>1. Problem Statement</h3>
             <p>
@@ -53,109 +53,13 @@
 
             <h3>6. Evaluation</h3>
             <p>
-                For deer localization, we plan to use standard metrics such as IoU, precision, recall, and mAP. For age and antler classification, we will report F1 score, precision, recall, and accuracy. F1 score is especially relevant because it is what the MLM26 challenge uses to evaluate the accuracy of submissions [2]. Our main comparison to test our hypothesis about how cropping an image detects classification performance will be:
+                For deer localization, we plan to use standard metrics such as IoU, precision, recall, and mAP. For age and antler classification, we will report F1 score, precision, recall, and accuracy. F1 score is especially relevant because it is what the MLM26 challenge uses to evaluate the accuracy of submissions [2]. Our main comparison tests how cropping an image affects classification performance.
             </p>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Input to classifier</th>
-                        <th>Age F1</th>
-                        <th>Antler F1</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <th>Full image</th>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <th>Ground-truth cropped image</th>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <th>Detected cropped image</th>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                </tbody>
-            </table>
+
             <p>
                 We also want to compare localization quality with classification performance. For example, we can group detections by IoU and check whether lower-quality bounding boxes lead to more classification errors. We will also look at performance on different types of images, such as daytime vs. nighttime images or images where the deer is small or partially occluded. Time permitting, we will explore techniques to improve image quality and compare how these methods improve our detection and classification accuracy.
             </p>
-            <table>
-                <thead>
-                    <tr>
-                        <th colspan="2">Work Plan and Team Responsibilities</th>
-                    </tr>
-                    <tr>
-                        <th>Period</th>
-                        <th>Planned work and deliverables</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>By September 29</td>
-                        <td>
-                            <ul>
-                                <li>Complete the project proposal.</li>
-                                <li>Download the dataset, understand the labels and bounding boxes, and create train/validation/test splits.</li>
-                            </ul>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>By October 10</td>
-                        <td>
-                            <ul>
-                                <li>Train a baseline age/antler classifier using ground-truth annotations.</li>
-                            </ul>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>By October 20</td>
-                        <td>
-                            <ul>
-                                <li>Set up the deer detector and evaluate localization quality.</li>
-                            </ul>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>By October 31</td>
-                        <td>
-                            <ul>
-                                <li>Connect the detection and classification stages.</li>
-                            </ul>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>By November 10</td>
-                        <td>
-                            <ul>
-                                <li>Compare full images, ground-truth crops, and automatically detected crops.</li>
-                            </ul>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>By November 20</td>
-                        <td>
-                            <ul>
-                                <li>Analyze the effect of localization quality on classification.</li>
-                                <li>Do additional error analysis.</li>
-                            </ul>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>Final Stage</td>
-                        <td>
-                            <ul>
-                                <li>Prepare results, figures, the final report, and the presentation.</li>
-                                <li>Submit results to MLM26 competition. </li>
-                            </ul>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+
 
             <h3 id="experiments">Experiments and Results</h3>
             <section id="classical-deer-detection" class="experiment" aria-labelledby="classical-title">
