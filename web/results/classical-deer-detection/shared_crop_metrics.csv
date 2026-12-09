@@ -1,0 +1,4 @@
+detector,classifier,mean_iou,comp_f1
+gt,vit_probe_dinov2_b448,1.0,0.8143
+haar,vit_probe_dinov2_b448,0.1936,0.508
+haar_tuned,vit_probe_dinov2_b448,0.2419,0.5564
