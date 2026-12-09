@@ -156,6 +156,53 @@
                     </tr>
                 </tbody>
             </table>
+
+            <h3 id="experiments">Experiments and Results</h3>
+            <section id="classical-deer-detection" class="experiment" aria-labelledby="classical-title">
+                <h4 id="classical-title">Classical Deer Detection</h4>
+
+                <h5>Method</h5>
+                <p>We implemented a classical deer-localization baseline using 256 contrast-normalized Haar rectangle features and a linear support vector machine (SVM). Images are converted to grayscale. Integral images support efficient feature computation, training-only standardization precedes SVM scoring, and multiscale sliding windows followed by non-maximum suppression produce boxes in original-image coordinates. SVM margins are scores rather than probabilities.</p>
+                <p>Provided reference boxes, jittered boxes and scan-aligned windows with IoU &ge; 0.6 supply positive examples. Low-overlap background windows supply noisy negative labels. The original configuration downsizes images to a maximum side of 480 pixels and samples up to 64 negatives per training image. The team-selected configuration uses a maximum side of 640 pixels, up to 128 negatives per image and SVM C = 0.1. Both configurations retain 256 features and disable hard-negative mining because annotation completeness is unverified.</p>
+
+                <h5>Dataset and Training</h5>
+                <p>The final comparison uses the team's shared camera-grouped split: 3,360 training, 772 validation and 748 test images, with no camera appearing in more than one partition. The detector adapter excludes the truncated JPEG before preparing its manifests. Configuration selection uses validation AP@0.5 only. After selection, the final detector is retrained on training plus validation images and evaluated on the 748-image test set; the original-configuration rerun follows the same final-fit procedure. These shared-split results replace the earlier component-specific 275-image experiment in this section.</p>
+                <p>Evaluation uses the detector pipeline's one-to-one matching at IoU &ge; 0.5 and all-points interpolated AP. Precision, recall and F1 below use SVM score &ge; 0. The old development-selected threshold is not used here. Saved post-NMS proposals have score &ge; &minus;2 and at most 100 detections per image. Metrics measure agreement with dataset-provided reference boxes, which may omit deer.</p>
+
+                <h5>Results</h5>
+                <div class="table-scroll" role="region" aria-label="Detection results" tabindex="0">
+                    <table>
+                        <caption>Shared 748-image test set. Matching IoU &ge; 0.5; operating score &ge; 0.</caption>
+                        <thead><tr><th scope="col">Configuration</th><th scope="col">AP@0.5</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1</th></tr></thead>
+                        <tbody>
+                            <tr><th scope="row">Original configuration</th><td>0.0308</td><td>0.1104</td><td>0.1230</td><td>0.1164</td></tr>
+                            <tr><th scope="row">Team-tuned configuration</th><td>0.0633</td><td>0.2683</td><td>0.0294</td><td>0.0530</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Team tuning increases AP from 0.0308 to 0.0633 and precision from 0.1104 to 0.2683. Recall falls from 0.1230 to 0.0294, and F1 falls from 0.1164 to 0.0530 at score zero. Better ranking therefore does not imply better F1 at this operating threshold. Several settings changed together, so the comparison does not isolate their individual effects.</p>
+
+                <div class="result-figures">
+                    <figure>
+                        <a href="images/classical-deer-detection/shared_detection_comparison.png"><img src="images/classical-deer-detection/shared_detection_comparison.png" alt="Shared-test detection metrics for original and team-tuned Haar configurations. Tuning increases AP and precision but decreases recall and F1." loading="lazy" width="1248" height="840"></a>
+                        <figcaption>Original and team-tuned configurations on the same 748 test images.</figcaption>
+                    </figure>
+                    <figure>
+                        <a href="images/classical-deer-detection/shared_crop_comparison.png"><img src="images/classical-deer-detection/shared_crop_comparison.png" alt="The same DINOv2 classifier scores 0.8143 with provided-box crops, 0.5080 with original Haar crops and 0.5564 with tuned Haar crops." loading="lazy" width="1248" height="840"></a>
+                        <figcaption>Team downstream comparison: crop source changes competition macro-F1.</figcaption>
+                    </figure>
+                </div>
+                <p>A separate team CPU benchmark reports approximately 0.223 seconds per image for the tuned detector on an AMD Ryzen 7 9700X, using one CPU core per image and including image reading. This timing comes from the shared-protocol environment and replaces the earlier local 20-image timing; hardware and measurement scope affect comparisons.</p>
+
+                <h5>Error Analysis and Limitations</h5>
+                <p>The original-configuration rerun matches 92 supplied boxes, produces 741 apparent false positives and misses 656 boxes among 748 test images. The tuned configuration improves precision, but its 2.94% recall at score zero shows that most reference deer remain undetected at that operating point. A different score threshold would trade precision for recall and would require validation-based selection.</p>
+                <p>Annotation completeness remains unverified: background training windows can contain unannotated deer, and some apparent false positives may be real deer outside the supplied boxes. The team also reports a separate hard-negative-mining experiment that overrides this check; it is excluded from the two-configuration comparison here. The old 275-image box-size and candidate-coverage analyses are not evidence about this shared test set and are not reused. The shared comparison is descriptive and does not establish reliable deployment performance.</p>
+
+                <h5>Implementation and Integration Status</h5>
+                <p>The detector implementation is our classical localization contribution; the team subsequently reran, tuned and connected it to downstream classifiers on the shared split. In the team's DINOv2 probe experiment, competition macro-F1 is 0.8143 with provided-box crops, 0.5080 with original Haar crops and 0.5564 with tuned Haar crops. Mean IoU for the Haar crop sources is 0.1936 and 0.2419, respectively. These are classification scores, not detection AP. The crop pipeline selects the highest-score box and falls back to the full frame when no box is available, so classification coverage must not be interpreted as detector recall.</p>
+                <p>See the <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/tree/main/baselines/deer_detection">detector implementation and standalone run instructions</a>, the team's <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/main/tools/tune_haar.py">validation tuning and retraining script</a>, and <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/main/RESULTS.md">shared-protocol results and limitations</a>. The standalone component documentation also retains its original experiment for provenance; the shared test is the comparison reported here.</p>
+                <p>Download this section's data: <a href="results/classical-deer-detection/shared_detection_metrics.csv">shared detection metrics</a>, <a href="results/classical-deer-detection/shared_crop_metrics.csv">shared crop comparison</a>, <a href="results/classical-deer-detection/haar_shared_kaggle_final_metrics.json">original-configuration test metrics</a>, and <a href="results/classical-deer-detection/haar_final_test.csv">team-tuned test metrics</a>. Team sources: <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/main/results/detected_crops.csv">crop results</a> and <a href="https://github.com/Natsunominato/COMP-SCI-566_Project/blob/main/results/speed.csv">runtime benchmark</a>.</p>
+            </section>
         </main>
         <footer>
             <h3>References</h3>

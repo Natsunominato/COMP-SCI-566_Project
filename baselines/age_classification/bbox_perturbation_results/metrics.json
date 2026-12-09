@@ -1,0 +1,194 @@
+[
+  {
+    "condition": "gt",
+    "n": 732,
+    "accuracy": 0.9030054644808743,
+    "macro_f1": 0.8282116118796172,
+    "young_precision": 0.8640776699029126,
+    "young_recall": 0.6095890410958904,
+    "young_f1": 0.714859437751004,
+    "mean_gt_iou": 1.0,
+    "confusion_matrix": [
+      [
+        572,
+        14
+      ],
+      [
+        57,
+        89
+      ]
+    ],
+    "fixes": 0,
+    "harms": 0,
+    "delta_macro_f1": 0.0,
+    "delta_young_recall": 0.0
+  },
+  {
+    "condition": "pad10",
+    "n": 732,
+    "accuracy": 0.894808743169399,
+    "macro_f1": 0.8048439312362585,
+    "young_precision": 0.8876404494382022,
+    "young_recall": 0.541095890410959,
+    "young_f1": 0.6723404255319149,
+    "mean_gt_iou": 0.7429190874316939,
+    "confusion_matrix": [
+      [
+        576,
+        10
+      ],
+      [
+        67,
+        79
+      ]
+    ],
+    "fixes": 6,
+    "harms": 12,
+    "delta_macro_f1": -0.0233676806433587,
+    "delta_young_recall": -0.06849315068493145
+  },
+  {
+    "condition": "pad20",
+    "n": 732,
+    "accuracy": 0.8784153005464481,
+    "macro_f1": 0.7610606810804863,
+    "young_precision": 0.8904109589041096,
+    "young_recall": 0.4452054794520548,
+    "young_f1": 0.593607305936073,
+    "mean_gt_iou": 0.584197912568306,
+    "confusion_matrix": [
+      [
+        578,
+        8
+      ],
+      [
+        81,
+        65
+      ]
+    ],
+    "fixes": 9,
+    "harms": 27,
+    "delta_macro_f1": -0.06715093079913093,
+    "delta_young_recall": -0.1643835616438356
+  },
+  {
+    "condition": "shrink10",
+    "n": 732,
+    "accuracy": 0.8920765027322405,
+    "macro_f1": 0.8147102645027957,
+    "young_precision": 0.7964601769911505,
+    "young_recall": 0.6164383561643836,
+    "young_f1": 0.694980694980695,
+    "mean_gt_iou": 0.8100091133879781,
+    "confusion_matrix": [
+      [
+        563,
+        23
+      ],
+      [
+        56,
+        90
+      ]
+    ],
+    "fixes": 5,
+    "harms": 13,
+    "delta_macro_f1": -0.013501347376821515,
+    "delta_young_recall": 0.006849315068493178
+  },
+  {
+    "condition": "left10",
+    "n": 732,
+    "accuracy": 0.9043715846994536,
+    "macro_f1": 0.8300880730050935,
+    "young_precision": 0.8725490196078431,
+    "young_recall": 0.6095890410958904,
+    "young_f1": 0.717741935483871,
+    "mean_gt_iou": 0.8313450423497266,
+    "confusion_matrix": [
+      [
+        573,
+        13
+      ],
+      [
+        57,
+        89
+      ]
+    ],
+    "fixes": 2,
+    "harms": 1,
+    "delta_macro_f1": 0.0018764611254762364,
+    "delta_young_recall": 0.0
+  },
+  {
+    "condition": "right10",
+    "n": 732,
+    "accuracy": 0.8975409836065574,
+    "macro_f1": 0.8185333928305816,
+    "young_precision": 0.8446601941747572,
+    "young_recall": 0.5958904109589042,
+    "young_f1": 0.6987951807228916,
+    "mean_gt_iou": 0.8306648606557376,
+    "confusion_matrix": [
+      [
+        570,
+        16
+      ],
+      [
+        59,
+        87
+      ]
+    ],
+    "fixes": 4,
+    "harms": 8,
+    "delta_macro_f1": -0.009678219049035652,
+    "delta_young_recall": -0.013698630136986245
+  },
+  {
+    "condition": "up10",
+    "n": 732,
+    "accuracy": 0.9112021857923497,
+    "macro_f1": 0.8437248532662425,
+    "young_precision": 0.8857142857142857,
+    "young_recall": 0.636986301369863,
+    "young_f1": 0.7410358565737052,
+    "mean_gt_iou": 0.8193548961748633,
+    "confusion_matrix": [
+      [
+        574,
+        12
+      ],
+      [
+        53,
+        93
+      ]
+    ],
+    "fixes": 11,
+    "harms": 5,
+    "delta_macro_f1": 0.015513241386625243,
+    "delta_young_recall": 0.0273972602739726
+  },
+  {
+    "condition": "down10",
+    "n": 732,
+    "accuracy": 0.889344262295082,
+    "macro_f1": 0.8052571248394714,
+    "young_precision": 0.8095238095238095,
+    "young_recall": 0.5821917808219178,
+    "young_f1": 0.6772908366533864,
+    "mean_gt_iou": 0.8521886448087432,
+    "confusion_matrix": [
+      [
+        566,
+        20
+      ],
+      [
+        61,
+        85
+      ]
+    ],
+    "fixes": 7,
+    "harms": 17,
+    "delta_macro_f1": -0.0229544870401458,
+    "delta_young_recall": -0.0273972602739726
+  }
+]

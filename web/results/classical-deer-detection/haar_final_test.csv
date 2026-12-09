@@ -1,0 +1,2 @@
+config,change,images,precision,recall,f1,ap50,train_s,s_per_image
+neg128+side640+c0.1 (train+val -> test),"{""negative_per_image"": 128, ""max_side"": 640, ""svm_c"": 0.1}",748,0.2683,0.0294,0.053,0.0633,381,0.223

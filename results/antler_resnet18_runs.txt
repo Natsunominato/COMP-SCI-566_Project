@@ -1,0 +1,9 @@
+                run    mode  threshold  test_f1  test_precision  test_recall  test_accuracy
+  antler_shared_s42    full       0.50   0.5744          0.5170       0.6462         0.7286
+  antler_shared_s42 gt_crop       0.55   0.7009          0.6944       0.7075         0.8289
+  antler_shared_s43    full       0.45   0.5839          0.4762       0.7547         0.6952
+  antler_shared_s43 gt_crop       0.60   0.7316          0.8274       0.6557         0.8636
+  antler_shared_s44    full       0.60   0.6005          0.5758       0.6274         0.7634
+  antler_shared_s44 gt_crop       0.75   0.7430          0.8066       0.6887         0.8650
+antler_original_run    full       0.50   0.6641          0.5748       0.7864         0.7609
+antler_original_run gt_crop       0.75   0.7431          0.8232       0.6773         0.8593

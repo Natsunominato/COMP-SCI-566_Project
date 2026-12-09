@@ -1,0 +1,19 @@
+name: cs566
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - numpy
+  - pandas
+  - scikit-learn
+  - matplotlib
+  - pillow
+  - joblib
+  - pip:
+      - torch
+      - torchvision
+      - ultralytics
+      - timm
+      - open_clip_torch
+      - opencv-python

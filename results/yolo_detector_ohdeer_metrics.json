@@ -1,0 +1,30 @@
+{
+ "conf_0.25": {
+  "images": 748,
+  "ground_truth_deer": 748,
+  "true_positive": 745,
+  "false_positive": 14,
+  "false_negative": 3,
+  "precision": 0.9815546772068511,
+  "recall": 0.9959893048128342,
+  "f1": 0.988719309887193,
+  "ap_at_iou": 0.9978414896240002,
+  "iou_threshold": 0.5,
+  "operating_score_threshold": 0.25,
+  "ap_definition": "all-points interpolated AP from saved post-NMS predictions; one IoU threshold"
+ },
+ "conf_0.5": {
+  "images": 748,
+  "ground_truth_deer": 748,
+  "true_positive": 742,
+  "false_positive": 9,
+  "false_negative": 6,
+  "precision": 0.9880159786950732,
+  "recall": 0.9919786096256684,
+  "f1": 0.989993328885924,
+  "ap_at_iou": 0.9978414896240002,
+  "iou_threshold": 0.5,
+  "operating_score_threshold": 0.5,
+  "ap_definition": "all-points interpolated AP from saved post-NMS predictions; one IoU threshold"
+ }
+}

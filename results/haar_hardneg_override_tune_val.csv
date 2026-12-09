@@ -1,0 +1,4 @@
+config,change,guard_overridden,images,precision,recall,f1,ap50,hard_negatives,train_s
+hn1,"{""hard_negative_rounds"": 1, ""hard_negatives_per_image"": 8}",True,772,0.6316,0.0155,0.0303,0.0935,[4164],1001
+hn1_16,"{""hard_negative_rounds"": 1, ""hard_negatives_per_image"": 16}",True,772,0.6,0.0078,0.0153,0.0903,[6395],934
+hn2,"{""hard_negative_rounds"": 2, ""hard_negatives_per_image"": 8}",True,772,0.6316,0.0155,0.0303,0.0935,"[4164, 4]",1601
